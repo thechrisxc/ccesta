@@ -18,7 +18,7 @@ const t=k=>(lang==='en'?en:zh)[k], fmt=v=>Math.round(v).toLocaleString(lang);
 const canvas=$('canvas'), logo=new Image();
 const create=(tag,attrs={},str)=>{const a=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>a.setAttribute(k,v));if(str!=null)a.textContent=str;return a};
 const label=(p,id,key)=>{p.append(create('label',{for:id},t(key)))};
-let count=0; const addRow=(a='',b='',time='')=>{tracks.push({id:++count,a:map.get(a)||null,b:map.get(b)||null,at:a,bt:b,time});mount();};
+let count=0, exportVersion=0, exportInputs=[]; const addRow=(a='',b='',time='')=>{tracks.push({id:++count,a:map.get(a)||null,b:map.get(b)||null,at:a,bt:b,time});mount();};
 function mount(){
  const holder=$('legs');holder.replaceChildren();
  tracks.forEach((f,i)=>{
@@ -30,7 +30,7 @@ function mount(){
  for(const [k,key] of [['a','from'],['b','to']]){
  const box=create('div',{class:'field'});const id=k+'-'+f.id;
  label(box,id,key);
- const input=create('input',{id,placeholder:t('search'),autocomplete:'off',spellcheck:'false',maxlength:'80','aria-controls':id+'-results','aria-describedby':id+'-note'});
+ const input=create('input',{id,placeholder:t('search'),autocomplete:'off',autocorrect:'off',autocapitalize:'off',spellcheck:'false',maxlength:'80','aria-controls':id+'-results','aria-describedby':id+'-note'});
  input.value=f[k]?airportName(f[k]):f[k+'t'];
  const res=create('div',{id:id+'-results',class:'results',hidden:''});const inline=create('small',{id:id+'-note',role:'status'});box.append(input,res,inline);grid.append(box);
  const close=()=>{res.hidden=true;inline.textContent=''};
@@ -57,7 +57,10 @@ function mount(){
  file.onchange=async()=>{const value=file.files[0];if(!value)return;file.value='';const a=f.a,b=f.b,token=Symbol();f.importToken=token;f.reading=true;trackNote();update();
  try{if(!a||!b||a===b||value.size>8388608||! /\.(gpx|kml)$/i.test(value.name))throw Error();
  const xml=await value.text();if(f.importToken!==token)return;
- const parsed=readTrack(xml,true),lim=Math.min(100,Math.max(15,distance(a.slice(4,6),b.slice(4,6))*.18));if(distance(parsed.start,a.slice(4,6))>lim||distance(parsed.end,b.slice(4,6))>lim)throw Error();
+ const parsed=readTrack(xml,true),lim=Math.min(100,Math.max(15,distance(a.slice(4,6),b.slice(4,6))*.18));const start=a.slice(4,6),end=b.slice(4,6);
+ const forward=distance(parsed.start,start)+distance(parsed.end,end);
+ const reversed=distance(parsed.start,end)+distance(parsed.end,start);
+ if(distance(parsed.start,start)>lim||distance(parsed.end,end)>lim||forward>reversed)throw Error();
  f.imported=parsed;f.sampleTrack=false;f.problem=false;}catch{if(f.importToken===token)f.problem=true}finally{if(f.importToken===token){f.reading=false;f.refreshTrack?.();update()}}};
  const trackActions=create('div',{class:'actions'});trackActions.append(pickFile,rm);fileRow.append(file,trackActions,note);row.append(fileRow);
  f.refreshTrack=trackNote;trackNote();
@@ -100,6 +103,8 @@ function render(c,flights,title,months,panel){
 }
 function update(){
  const models=tracks.map(model),m=$('months'),months=m.value?Number(m.value):null;
+ const inputs=[lang,$('title').value.trim(),m.value,m.validity.badInput,$('panel').checked,...tracks.flatMap(f=>[f.id,f.a,f.b,f.time,f.reading,f.imported])];
+ if(inputs.length!==exportInputs.length||inputs.some((v,i)=>v!==exportInputs[i])){exportInputs=inputs;resetExport()}
  const periodOk=!m.validity.badInput&&(months===null||Number.isInteger(months)&&months>=1&&months<=120);
  tracks.forEach((f,j)=>{if(f.button)f.button.disabled=!ready||!models[j]||exporting;if(f.timeIn)f.timeIn.setAttribute('aria-invalid',String(Number.isNaN(parseTime(f.time))))});
  const valid=models.length&&models.every(Boolean)&&periodOk&&ready;
@@ -111,9 +116,10 @@ function update(){
  return valid?{models,months}:null;
 }
 function download(models,title,months,name){
- exporting=true;notice='';update();
+ exporting=true;notice='';update();const version=exportVersion;
  const c=create('canvas',{width:1080,height:1920});render(c,models,title,months,$('panel').checked);
  c.toBlob(blob=>{exporting=false;
+ if(version!==exportVersion){update();return;}
  if(!blob){notice='exportError';update();return}
  if(savedUrl) URL.revokeObjectURL(savedUrl);
  savedUrl=URL.createObjectURL(blob);
@@ -125,7 +131,9 @@ $('lang').onclick=()=>{lang=lang==='en'?'zh-Hant':'en';const u=new URL(location.
 $('add').onclick=()=>{addRow(tracks.at(-1)?.b?.[0]||'');document.getElementById('b-'+tracks.at(-1).id)?.focus()};
 // Only route geometry, reported distance, and elapsed minutes for the four approved past flights.
 const exampleRoutes=[["TPE","BKK",217,[[25.0777,121.233],[23.18067,118.19462],[21.40542,114.62458],[19.38067,111.18903],[17.4811,107.75259],[15.58152,104.31614],[13.80881,101.14417],[13.6811,100.747]]],["BKK","TPE",221,[[13.6811,100.747],[14.98064,102.2926],[15.72757,104.70461],[16.12465,106.88293],[16.97148,108.68411],[18.17112,110.84054],[19.48837,113.11537],[20.34405,115.28117],[21.20268,117.56852],[21.82611,119.61904],[22.41708,120.33263],[23.45191,120.42602],[24.38683,121.13023],[25.0777,121.233]]],["TPE","KIX",157,[[25.078,121.233],[26.52,123.148],[28.134,125.467],[29.723,127.785],[31.287,130.103],[32.826,132.321],[33.897,133.934],[34.427,135.244]]],["KIX","TPE",170,[[34.427,135.244],[33.638,134.33],[33.108,133.518],[33.02,132.706],[32.307,131.995],[32.039,131.081],[31.319,130.066],[30.228,128.848],[29.218,127.325],[28.011,125.802],[27.167,124.482],[26.127,122.959],[26.032,122.045],[25.078,121.233]]]];
-function resetExport(){if(savedUrl)URL.revokeObjectURL(savedUrl);savedUrl=null;notice='';$('retry').hidden=true;$('open-png').hidden=true}
+function resetExport(){exportVersion++;if(savedUrl)URL.revokeObjectURL(savedUrl);savedUrl=null;notice='';
+ const retry=$('retry');retry.hidden=true;retry.removeAttribute('href');$('open-png').hidden=true;
+ if($('png-dialog').open)$('png-dialog').close();$('export-image').removeAttribute('src');}
 function sample(){resetExport();tracks=exampleRoutes.map(([a,b,mins,points],i)=>({id:++count,a:map.get(a),b:map.get(b),at:a,bt:b,time:clock(mins*60),imported:{...convertTrack([points],true),km:[2488,2488,1703,1703][i]},sampleTrack:true}));mount()}
 
 let dialogAction='sample';
