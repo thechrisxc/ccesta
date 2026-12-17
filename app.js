@@ -198,6 +198,8 @@ initLocale(()=>{
   close(id);
  }
  $('track').lang=isZh()?'zh-Hant':'en';
+ const currentMode=$('mode-single'), nextMode=$('mode-recap');
+ if(currentMode&&nextMode){const l=isZh()?'zh-Hant':'en';currentMode.textContent=isZh()?'單段航班':'Single flight';currentMode.href='./?lang='+l;nextMode.textContent=isZh()?'航班回顧':'Flight recap';nextMode.href='recap.html?lang='+l;currentMode.parentElement.setAttribute('aria-label',isZh()?'航班工具':'Flight tools')}
  $('creator-site').href='https://thechrisxc.com/?lang='+(isZh()?'zh-Hant':'en');
  trackStatus(...notice);showExample(exampleShown);
  if($('route-news').textContent)$('route-news').textContent=t('Route changed. Previous flight details cleared.');
