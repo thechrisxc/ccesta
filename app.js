@@ -6,25 +6,25 @@ const img=new Image();
 let airports=[],byCode=new Map(),selection={},committed={},state,assetError=false,track=null,readToken=0,reading=false,exampleTime=false;
 const norm=s=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
 const nfmt=new Intl.NumberFormat('en');
-function center(txt,y,size,weight=400,fill='#fff'){
- ctx.font=weight+' '+size+'px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';
- ctx.lineWidth=1.8;ctx.strokeStyle='rgba(24,20,17,.62)';ctx.lineJoin='round';ctx.strokeText(txt,540,y);ctx.fillStyle=fill;ctx.fillText(txt,540,y);
+function center(txt,y,size,weight=400,fill='#fff',tracking=0){
+ ctx.font=weight+' '+size+'px CCESTASans, system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=fill;
+ if(tracking){const chars=Array.from(txt), widths=chars.map(ch=>ctx.measureText(ch).width), total=widths.reduce((a,b)=>a+b,0)+tracking*(chars.length-1);let x=540-total/2;ctx.textAlign='left';chars.forEach((ch,j)=>{ctx.fillText(ch,x,y);x+=widths[j]+tracking});ctx.textAlign='center';}
+ else ctx.fillText(txt,540,y);
 }
 function draw(item){
  ctx.clearRect(0,0,1080,1920);
  if(!item){$('preview-summary').textContent=t('No preview yet. Check the flight details.');center(t('Choose two airports'),955,46,600);return}
  if($('panel').checked){ctx.fillStyle='rgba(0,0,0,.49)';ctx.beginPath();ctx.roundRect(150,309,780,1112,43);ctx.fill()}
  const {a,b,duration,km,segments}=item;
- center(a[0]+' → '+b[0],386,29,700);
+ center(a[0]+' → '+b[0],386,26,700,'#fff',2.1);
  const stats=[['Distance',nfmt.format(Math.round(km))+' km',465],['Avg. speed',duration?nfmt.format(Math.round(km*3600/duration))+' km/h':'—',643],['Flight time',duration?clock(duration):'—',821]];
  $('preview-summary').textContent=city(a)+' → '+city(b)+'. '+stats.map(([label,value])=>t(label)+': '+(value==='—'?t('not entered'):value)).join('. ');
  for(const [label,value,y] of stats){
  center(t(label),y,30);center(value,y+78,66,700);
  }
  ctx.beginPath();segments.forEach(points=>points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)));
- ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=15;ctx.strokeStyle='rgba(41,27,19,.54)';ctx.stroke();
- ctx.lineWidth=10;ctx.strokeStyle='#EFD5A0';ctx.stroke();
- const logoW=147,logoH=logoW*img.naturalHeight/img.naturalWidth;ctx.drawImage(img,(1080-logoW)/2,1350,logoW,logoH);
+ ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=10;ctx.strokeStyle='#EFD5A0';ctx.stroke();
+ const logoW=234,logoH=45;ctx.drawImage(img,(1080-logoW)/2,1343,logoW,logoH);
 }
 let downloadUrl=null;
 function resetDownload(){
@@ -185,7 +185,7 @@ $('png-dialog').addEventListener('close',()=>{
 });
 (async()=>{
  try{
- const [data]=await Promise.all([fetch('airports.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}),new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='ccesta.png'})]);
+ const [data]=await Promise.all([fetch('airports.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}),new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='ccesta.png?v=2'}),document.fonts.load('400 30px CCESTASans'),document.fonts.load('700 66px CCESTASans')]);
  airports=data.map(a=>Object.assign(a,{_index:norm(a.slice(0,4).join(' ')+' '+(aliases[a[0]]??''))}));byCode=new Map(airports.map(a=>[a[0],a]));sample(false);
  }catch{assetError=true;update()}
 })();
@@ -205,3 +205,4 @@ initLocale(()=>{
  if($('route-news').textContent)$('route-news').textContent=t('Route changed. Previous flight details cleared.');
  update();
 });
+

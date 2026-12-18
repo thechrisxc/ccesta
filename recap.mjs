@@ -89,15 +89,15 @@ function group(flights){
 }
 function render(c,flights,title,months,panel){
  const ctx=c.getContext('2d');ctx.clearRect(0,0,1080,1920);if(!flights.length){c.setAttribute('aria-label',t('blank'));return;}
- if(panel){ctx.fillStyle='#100E0BCD';ctx.beginPath();ctx.roundRect(138,304,804,1125,34);ctx.fill()}
- function txt(s,size,y,weight){ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font=weight+' '+size+'px system-ui, sans-serif';while(ctx.measureText(s).width>720&&size>16){ctx.font=weight+' '+(--size)+'px system-ui, sans-serif'}let shown=s;if(ctx.measureText(shown).width>720){const chars=Array.from(shown);while(chars.length&&ctx.measureText(chars.join('')+'…').width>720)chars.pop();shown=chars.join('')+'…'}ctx.lineWidth=2;ctx.strokeStyle='#1C1710BD';ctx.lineJoin='round';ctx.strokeText(shown,540,y);ctx.fillStyle='#FFFDF7';ctx.fillText(shown,540,y)}
- if(title)txt(title,28,386,800);
+ if(panel){ctx.fillStyle='rgba(0,0,0,.49)';ctx.beginPath();ctx.roundRect(150,309,780,1112,43);ctx.fill()}
+ function txt(s,size,y,weight,tracking=0){ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font=weight+' '+size+'px CCESTASans, system-ui, sans-serif';while(ctx.measureText(s).width>720&&size>16){ctx.font=weight+' '+(--size)+'px CCESTASans, system-ui, sans-serif'}let shown=s;if(ctx.measureText(shown).width>720){const chars=Array.from(shown);while(chars.length&&ctx.measureText(chars.join('')+'…').width>720)chars.pop();shown=chars.join('')+'…'}ctx.fillStyle='#FFFFFF';if(tracking){const chars=Array.from(shown), widths=chars.map(ch=>ctx.measureText(ch).width), total=widths.reduce((a,b)=>a+b,0)+tracking*(chars.length-1);let x=540-total/2;ctx.textAlign='left';chars.forEach((ch,j)=>{ctx.fillText(ch,x,y);x+=widths[j]+tracking});ctx.textAlign='center';}else ctx.fillText(shown,540,y)}
+ if(title)txt(title,26,386,700,2.1);
  const total=flights.reduce((s,f)=>s+f.km,0);
  const totalTime=flights.every(f=>f.time!==null)?flights.reduce((s,f)=>s+f.time,0):null;
  const stats=[[t('km'),fmt(total)+' km'],months?[t('avg'),fmt(total/months)+' km']:[t('num'),fmt(flights.length)]];
  if(totalTime!==null)stats.push([t('duration'),clock(totalTime)]);
- const first=(title?465:448)+(3-stats.length)*60;stats.forEach(([k,v],i)=>{txt(k,32,first+i*178,650);txt(v,68,first+78+i*178,800)});
- const segs=group(flights);ctx.beginPath();for(const seq of segs){ctx.moveTo(...seq[0]);for(const p of seq.slice(1))ctx.lineTo(...p)}ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=15;ctx.strokeStyle='#211A13';ctx.stroke();ctx.lineWidth=9;ctx.strokeStyle='#EFD5A0';ctx.stroke();
+ const first=(title?465:448)+(3-stats.length)*60;stats.forEach(([k,v],i)=>{txt(k,30,first+i*178,400);txt(v,66,first+78+i*178,700)});
+ const segs=group(flights);ctx.beginPath();for(const seq of segs){ctx.moveTo(...seq[0]);for(const p of seq.slice(1))ctx.lineTo(...p)}ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=10;ctx.strokeStyle='#EFD5A0';ctx.stroke();
  if(logo.complete&&logo.naturalWidth)ctx.drawImage(logo,423,1343,234,45);
  c.setAttribute('aria-label',stats.map(s=>s.join(': ')).join('. '));
 }
@@ -148,5 +148,6 @@ $('bg').onclick=()=>canvas.classList.toggle('light');
 ['title','months','panel'].forEach(id=>$(id).addEventListener('input',update));
 $('save').onclick=()=>{const rec=update();if(rec)download(rec.models,$('title').value.trim(),rec.months,'CCESTA-Flight-Recap')};
 locale();
-Promise.all([fetch('airports.json').then(r=>{if(!r.ok)throw Error();return r.json()}),new Promise((resolve,reject)=>{logo.onload=resolve;logo.onerror=reject;logo.src='ccesta.png'})])
+Promise.all([fetch('airports.json').then(r=>{if(!r.ok)throw Error();return r.json()}),new Promise((resolve,reject)=>{logo.onload=resolve;logo.onerror=reject;logo.src='ccesta.png?v=2'}),document.fonts.load('400 30px CCESTASans'),document.fonts.load('700 66px CCESTASans')])
 .then(([data])=>{air=data;map=new Map(air.map(a=>[a[0],a]));ready=true;sample()}).catch(()=>{assetFailed=true;update()});
+
