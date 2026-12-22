@@ -322,6 +322,7 @@ initLocale(()=>{
  }
  $('creator-site').href='https://thechrisxc.com/?lang='+l;
  $('brand-by').href='https://thechrisxc.com/?lang='+l;
+ $('brand-home').href='./?lang='+l;
  trackStatus(...notice);showExample(exampleShown);setRouteNews(routeNewsKey);
  update(true);
 });

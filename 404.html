@@ -36,7 +36,14 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 </main>
 <script>
 try{
-  const s=localStorage.getItem('ccesta-language');
+  const q=new URLSearchParams(location.search).get('lang');
+  let stored;
+  try { stored=localStorage.getItem('ccesta-language'); } catch {}
+  const s=q==='en'?'en':['zh','zh-TW','zh-Hant'].includes(q)?'zh-Hant':stored;
+  const linkLang=s==='zh-Hant'||(!s&&/^zh\b/i.test(navigator.language||''))?'zh-Hant':'en';
+  document.getElementById('a1').href='/?lang='+linkLang;
+  document.getElementById('a2').href='/recap.html?lang='+linkLang;
+
   if(s==='zh-Hant'||(!s&&/^zh\b/i.test(navigator.language||''))){
     document.documentElement.lang='zh-Hant';
     document.title='找不到頁面 · CCESTA';

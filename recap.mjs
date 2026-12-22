@@ -489,6 +489,7 @@ function applyLocale(){
  $('settings').setAttribute('aria-label',t('recap'));
  $('creator-site').href='https://thechrisxc.com/?lang='+lang;
  $('brand-by').href='https://thechrisxc.com/?lang='+lang;
+ $('brand-home').href='./?lang='+lang;
  setBanner(draftBanner);
  mount();
 }
