@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151411">
+<meta name="robots" content="noindex">
+<title>Page not found · CCESTA</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon-v2.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{color-scheme:dark;--bg:#151411;--panel:#201d18;--edge:#42382b;--cream:#fcf3e5;--muted:#c8bba8;--gold:#EFD5A0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 80% 5%,#302719,transparent 38%),var(--bg);color:var(--cream);font:16px/1.55 system-ui,sans-serif}
+main{max-width:440px;width:100%;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:20px;padding:36px 26px}
+.eyebrow{margin:0 0 10px;font-size:.8rem;letter-spacing:.14em;color:var(--gold);font-weight:650}
+h1{margin:0;font:normal 2rem/1.15 Georgia,serif}
+p{margin:12px 0 0;color:var(--muted)}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:9px;text-decoration:none;font-weight:650}
+.primary{background:var(--gold);color:#21180e}
+.secondary{border:1px solid #695942;color:var(--cream);background:#292319}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">404 · CCESTA</p>
+  <h1 id="h">Page not found</h1>
+  <p id="p">That route doesn’t exist. Head back to make a flight sticker.</p>
+  <div class="actions">
+    <a class="primary" id="a1" href="/">Single flight</a>
+    <a class="secondary" id="a2" href="/recap.html">Flight recap</a>
+  </div>
+</main>
+<script>
+try{
+  const s=localStorage.getItem('ccesta-language');
+  if(s==='zh-Hant'||(!s&&/^zh\b/i.test(navigator.language||''))){
+    document.documentElement.lang='zh-Hant';
+    document.title='找不到頁面 · CCESTA';
+    document.getElementById('h').textContent='找不到這個頁面';
+    document.getElementById('p').textContent='這個連結不存在，回到工具繼續製作飛行路線貼紙吧。';
+    document.getElementById('a1').textContent='單段航班';
+    document.getElementById('a2').textContent='航班回顧';
+  }
+}catch{}
+</script>
+</body>
+</html>

@@ -1,21 +1,160 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151411"><meta name="description" content="Make a gold flight-route sticker for your travel videos. Export a transparent 9:16 PNG with CCESTA."><title>CCESTA · Flight Overlay</title><link rel="stylesheet" href="style.css?v=2"><script type="module" src="app.js?v=2"></script><meta property="og:type" content="website"><meta property="og:site_name" content="CCESTA"><meta property="og:title" content="CCESTA · Flight Route Stickers"><meta property="og:description" content="Turn your flight route into a transparent sticker for your travel videos. Free, no sign-up."><meta property="og:url" content="https://ccesta.thechrisxc.com/"><meta property="og:image" content="https://ccesta.thechrisxc.com/share-flight-recap-black.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="CCESTA Flight Route Stickers alongside Chris’s 2026 Flight Recap."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://ccesta.thechrisxc.com/share-flight-recap-black.jpg?v=2"><link rel="icon" type="image/png" href="favicon-v2.png"></head>
-<body><header class="shell"><img src="ccesta.png?v=2" alt="CCESTA" width="90"><span>BY THECHRISXC</span><div class="locale" role="group" aria-label="Language"><button type="button" lang="en" data-locale="en" aria-pressed="true">EN</button><button type="button" lang="zh-Hant" data-locale="zh-Hant" aria-pressed="false">繁中</button></div></header>
-<main class="shell"><nav class="flight-modes" aria-label="Flight tools"><a href="./" aria-current="page" id="mode-single">Single flight</a><a href="recap.html?lang=en" id="mode-recap">Flight recap</a></nav><div class="intro"><p class="eyebrow">FLIGHT OVERLAY</p><h1>Turn your flight<br>into a sticker.</h1><p>Pick two airports and download a transparent PNG for your video.</p></div>
-<div class="studio"><section class="controls" aria-label="Flight details"><h2>Build your route</h2>
-<div class="pair airports"><div><label for="from">Departure</label><input id="from" aria-controls="from-list" maxlength="80" placeholder="Airport, city or code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="airport-help"><div id="from-list" class="choices" hidden></div><span id="from-results" class="sr-only" role="status"></span></div><div><label for="to">Arrival</label><input id="to" aria-controls="to-list" maxlength="80" placeholder="Airport, city or code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="airport-help"><div id="to-list" class="choices" hidden></div><span id="to-results" class="sr-only" role="status"></span></div></div>
-<p id="airport-help" class="fine" aria-live="polite">Search by city, airport name or code, then choose a result.</p><div class="actions"><button type="button" id="swap">Swap airports</button><button type="button" id="demo">Load example</button></div>
-<p id="example-state" class="fine"></p><p id="route-news" aria-live="polite"></p><details class="advanced" id="advanced"><summary>Import a flight track <small>Advanced</small></summary>
-<p>Choose a GPX or KML file. Screenshots won’t work. Your file stays on this device.</p>
-<label for="track">Flight track file</label><input id="track" type="file" accept=".gpx,.kml">
-<div class="actions"><button id="track-demo" type="button">Try a simulated track</button><button id="track-reset" type="button" hidden>Remove track</button></div>
-<p id="track-status" aria-live="polite"></p></details>
-<fieldset aria-describedby="time-help"><legend>Flight time <small>optional</small></legend><div class="time"><div><label for="hours">Hours</label><input id="hours" type="number" inputmode="numeric" min="0" max="99" step="1" placeholder="0"></div><div><label for="minutes">Minutes</label><input id="minutes" type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="00"></div><div><label for="seconds">Seconds</label><input id="seconds" type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="00"></div></div><p id="time-help" class="fine">Add a flight time to show average speed.</p></fieldset>
-<label for="km">Custom distance (km) <small>optional</small></label><input id="km" type="number" inputmode="decimal" min="1" max="99999" step="any" placeholder="Leave blank to use route distance">
-<hr><label class="toggle"><input id="panel" type="checkbox"><span><strong>Add a translucent black backing</strong><small>Helps the white text and gold line stand out on bright footage.</small></span></label>
-<p id="status" aria-live="polite"></p><a href="#preview-label" class="preview-jump">Jump to preview</a></section>
-<section class="preview" aria-labelledby="preview-label"><div class="bar"><h2 id="preview-label" tabindex="-1">Live preview</h2><div class="preview-buttons"><button type="button" id="dark" aria-pressed="true">Dark</button><button type="button" id="light" aria-pressed="false">Light</button></div></div><div id="stage" class="stage"><canvas id="canvas" width="1080" height="1920" role="img" aria-label="Flight overlay preview" aria-describedby="preview-summary"></canvas></div><p id="preview-summary" class="sr-only"></p><p class="fine">The preview background won’t appear in your PNG.</p></section>
-<section class="export" aria-labelledby="export-label"><h2 id="export-label">Save your sticker</h2><a id="download" class="download" role="link" aria-disabled="true" tabindex="0">Download PNG</a><button id="open-png" class="open-png" type="button" aria-haspopup="dialog" hidden>Open PNG image</button><p id="download-note" aria-live="polite"></p><a id="download-retry" class="download-retry" hidden>Download again</a><p class="fine">1080 × 1920 · 9:16 · Made on your device</p></section></div>
-<footer><div class="more-from-chris"><p>More tutorials, free travel guides, and photography tips.</p><a id="creator-site" href="https://thechrisxc.com/?lang=en">Visit my website</a></div><div class="data-credit">Without an imported flight track, the line and distance are airport-to-airport estimates. <a href="https://ourairports.com/data/">Airport data: OurAirports</a>.</div></footer></main>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151411">
+<meta name="description" content="Make a gold flight-route sticker for your travel videos. Export a transparent 9:16 PNG with CCESTA.">
+<title>CCESTA · Flight Overlay</title>
+<link rel="canonical" href="https://ccesta.thechrisxc.com/">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon-v2.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="ccesta-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="ccesta-bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="airports.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="locale.mjs?v=3">
+<link rel="modulepreload" href="route.mjs?v=3">
+<link rel="modulepreload" href="track.mjs?v=3">
+<link rel="stylesheet" href="style.css?v=3">
+<script type="module" src="app.js?v=3"></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CCESTA">
+<meta property="og:title" content="CCESTA · Flight Route Stickers">
+<meta property="og:description" content="Turn your flight route into a transparent sticker for your travel videos. Free, no sign-up.">
+<meta property="og:url" content="https://ccesta.thechrisxc.com/">
+<meta property="og:image" content="https://ccesta.thechrisxc.com/share-flight-recap-black.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CCESTA Flight Route Stickers alongside Chris’s 2026 Flight Recap.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CCESTA · Flight Route Stickers">
+<meta name="twitter:description" content="Turn your flight route into a transparent sticker for your travel videos. Free, no sign-up.">
+<meta name="twitter:image" content="https://ccesta.thechrisxc.com/share-flight-recap-black.jpg?v=2">
+</head>
+<body>
+<header class="shell">
+  <div class="brand-link">
+    <a href="./" aria-label="CCESTA"><img src="ccesta.png?v=2" alt="CCESTA" width="90" height="17"></a>
+    <a class="brand-by" id="brand-by" href="https://thechrisxc.com/?lang=en">BY THECHRISXC</a>
+  </div>
+  <div class="locale" role="group" aria-label="Language">
+    <button type="button" lang="en" data-locale="en" aria-pressed="true">EN</button>
+    <button type="button" lang="zh-Hant" data-locale="zh-Hant" aria-pressed="false">繁中</button>
+  </div>
+</header>
+
+<main class="shell">
+  <nav class="flight-modes" aria-label="Flight tools">
+    <a href="./" aria-current="page" id="mode-single">Single flight</a>
+    <a href="recap.html" id="mode-recap">Flight recap</a>
+  </nav>
+
+  <div class="intro">
+    <p class="eyebrow">FLIGHT OVERLAY</p>
+    <h1>Turn your flight<br>into a sticker.</h1>
+    <p>Pick two airports and download a transparent PNG for your video.</p>
+  </div>
+
+  <div class="studio">
+    <section class="controls" aria-label="Flight details">
+      <h2>Build your route</h2>
+      <div class="pair airports">
+        <div>
+          <label for="from">Departure</label>
+          <input id="from" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="from-list" maxlength="80" placeholder="Airport, city or code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="airport-help">
+          <div id="from-list" class="choices" hidden></div>
+          <span id="from-results" class="sr-only" role="status"></span>
+        </div>
+        <div>
+          <label for="to">Arrival</label>
+          <input id="to" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="to-list" maxlength="80" placeholder="Airport, city or code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="airport-help">
+          <div id="to-list" class="choices" hidden></div>
+          <span id="to-results" class="sr-only" role="status"></span>
+        </div>
+      </div>
+      <p id="airport-help" class="fine" aria-live="polite">Search by city, airport name or code, then choose a result.</p>
+      <div class="actions">
+        <button type="button" id="swap">Swap airports</button>
+        <button type="button" id="demo">Load example</button>
+        <a href="#preview-label" class="preview-jump">Jump to preview</a>
+      </div>
+      <p id="example-state" class="fine"></p>
+      <p id="route-news" aria-live="polite"></p>
+
+      <details class="advanced" id="advanced">
+        <summary>Import a flight track <small>Advanced</small></summary>
+        <p>Choose a GPX or KML file. Screenshots won’t work. Your file stays on this device.</p>
+        <label for="track">Flight track file</label>
+        <input id="track" type="file" accept=".gpx,.kml">
+        <div class="actions">
+          <button id="track-demo" type="button">Try a simulated track</button>
+          <button id="track-reset" type="button" hidden>Remove track</button>
+        </div>
+        <p id="track-status" aria-live="polite"></p>
+      </details>
+
+      <fieldset aria-describedby="time-help">
+        <legend>Flight time <small>optional</small></legend>
+        <div class="time">
+          <div><label for="hours">Hours</label><input id="hours" type="number" inputmode="numeric" min="0" max="99" step="1" placeholder="0"></div>
+          <div><label for="minutes">Minutes</label><input id="minutes" type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="00"></div>
+          <div><label for="seconds">Seconds</label><input id="seconds" type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="00"></div>
+        </div>
+        <p id="time-help" class="fine">Add a flight time to show average speed.</p>
+      </fieldset>
+
+      <label for="km">Custom distance (km) <small>optional</small></label>
+      <input id="km" type="number" inputmode="decimal" min="1" max="99999" step="any" placeholder="Leave blank to use route distance">
+
+      <hr>
+      <label class="toggle">
+        <input id="panel" type="checkbox">
+        <span><strong>Add a translucent black backing</strong><small>Helps the white text and gold line stand out on bright footage.</small></span>
+      </label>
+      <p id="status" aria-live="polite"></p>
+    </section>
+
+    <div class="side-col">
+      <section class="preview" aria-labelledby="preview-label">
+        <div class="bar">
+          <h2 id="preview-label" tabindex="-1">Live preview</h2>
+          <div class="preview-buttons" role="group" aria-label="Preview background">
+            <button type="button" id="dark" aria-pressed="true">Dark</button>
+            <button type="button" id="light" aria-pressed="false">Light</button>
+            <button type="button" id="grid" aria-pressed="false">Grid</button>
+          </div>
+        </div>
+        <div id="stage" class="stage">
+          <canvas id="canvas" width="1080" height="1920" role="img" aria-label="Flight overlay preview" aria-describedby="preview-summary"></canvas>
+        </div>
+        <p id="preview-summary" class="sr-only"></p>
+        <p class="fine">Background won’t appear in your PNG. Tap preview to zoom.</p>
+      </section>
+
+      <section class="export" aria-labelledby="export-label">
+        <h2 id="export-label">Save your sticker</h2>
+        <div class="export-stack">
+          <button id="share-png" class="btn-primary" type="button" hidden>Share / Save to Photos</button>
+          <a id="download" class="download" role="link" aria-disabled="true" tabindex="0">Download PNG</a>
+          <button id="open-png" class="btn-secondary-full" type="button" aria-haspopup="dialog" hidden>Open PNG image</button>
+        </div>
+        <p id="download-note" aria-live="polite"></p>
+        <a id="download-retry" class="download-retry" hidden>Download again</a>
+        <p class="fine">1080 × 1920 · 9:16 · Made on your device</p>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <div class="more-from-chris">
+      <p>More tutorials, free travel guides, and photography tips.</p>
+      <a id="creator-site" href="https://thechrisxc.com/?lang=en">Visit my website</a>
+    </div>
+    <div class="data-credit">Without an imported flight track, the line and distance are airport-to-airport estimates. <a href="https://ourairports.com/data/" target="_blank" rel="noopener">Airport data: OurAirports</a>.</div>
+  </footer>
+</main>
+
 <dialog id="track-confirm" aria-labelledby="track-confirm-title" aria-describedby="track-confirm-copy">
   <form method="dialog">
     <h2 id="track-confirm-title">Load the Osaka example?</h2>
@@ -26,9 +165,11 @@
     </div>
   </form>
 </dialog>
+
 <dialog id="png-dialog" aria-labelledby="png-title" aria-describedby="png-help">
   <form method="dialog" class="png-bar"><h2 id="png-title">Your PNG image</h2><button id="png-close" type="submit" autofocus>Close</button></form>
   <p id="png-help">On a phone, press and hold the image. On a computer, right-click to save it.</p>
   <img id="export-image" alt="Your finished flight sticker" width="1080" height="1920">
-</dialog></body></html>
-
+</dialog>
+</body>
+</html>

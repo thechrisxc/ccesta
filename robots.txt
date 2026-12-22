@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ccesta.thechrisxc.com/sitemap.xml
