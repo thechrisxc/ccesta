@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151411">
+<meta name="description" content="Turn your flights, buses, trains and road trips into an animated 9:16 globe travel recap video in Obsidian Gold or Editorial Linen. Free, no sign-up, made on your device.">
+<title>CCESTA · Globe Travel Video</title>
+<link rel="canonical" href="https://ccesta.thechrisxc.com/globe.html">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon-v2.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="airports.json" as="fetch" crossorigin>
+<link rel="preload" href="world.json" as="fetch" crossorigin>
+<link rel="preload" href="flags.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="locale.mjs?v=7">
+<link rel="modulepreload" href="track.mjs?v=4">
+<link rel="modulepreload" href="globe-data.mjs?v=4">
+<link rel="modulepreload" href="globe-renderer.mjs?v=5">
+<link rel="stylesheet" href="style.css?v=9">
+<script type="module" src="globe.mjs?v=9"></script>
+<script defer src="analytics.js"></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CCESTA">
+<meta property="og:url" content="https://ccesta.thechrisxc.com/globe.html">
+<meta property="og:title" content="CCESTA · Globe Travel Video">
+<meta property="og:description" content="Make an animated 9:16 globe travel recap video in Obsidian Gold or Editorial Linen. Free, no sign-up.">
+<meta property="og:image" content="https://ccesta.thechrisxc.com/share-globe-video.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CCESTA animated globe travel recap video maker in Obsidian Gold and Editorial Linen styles.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CCESTA · Globe Travel Video">
+<meta name="twitter:description" content="Make an animated 9:16 globe travel recap video in Obsidian Gold or Editorial Linen. Free, no sign-up.">
+<meta name="twitter:image" content="https://ccesta.thechrisxc.com/share-globe-video.jpg?v=2">
+<meta name="twitter:image:alt" content="CCESTA animated globe travel recap video maker in Obsidian Gold and Editorial Linen styles.">
+<style>
+@font-face{font-family:Inter;src:url("inter-latin.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;src:url("inter-latin-ext.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+.globe-select{width:100%;min-width:0;border:1px solid #76654f;border-radius:10px;background:#161410;color:var(--cream);padding:9px 11px;font:inherit;font-size:1rem;min-height:44px}
+.globe-select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.globe-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;align-items:end}
+.globe-opts-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;align-items:end}
+.safe-toggle{display:flex;align-items:flex-start;gap:10px;min-height:44px;margin-top:6px;padding:4px 0;font-size:.86rem;color:var(--muted);cursor:pointer;user-select:none}
+.safe-toggle input{width:22px;height:22px;accent-color:var(--gold);margin:1px 0 0;cursor:pointer;flex:none}
+.avatar-row{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--panel-sub);flex-wrap:wrap}
+.avatar-thumb{width:46px;height:46px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);background:#151411;flex:none;display:block}
+.avatar-empty{width:46px;height:46px;border-radius:50%;border:1.5px dashed #695942;background:#151411;flex:none;display:grid;place-items:center;color:var(--muted);font-size:.75rem}
+.avatar-info{flex:1;min-width:140px}
+.avatar-info strong{display:block;font-size:.9rem;color:var(--cream)}
+.avatar-info small{display:block;font-size:.8rem;color:var(--muted)}
+.avatar-btns{display:flex;gap:8px;flex-wrap:wrap}
+.avatar-btns button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 14px;font-size:.88rem;border-radius:10px;border:1px solid var(--edge-strong);background:#292319;color:var(--cream);cursor:pointer;margin:0;font-weight:500}
+.avatar-btns button:hover:not(:disabled){background:#352d20}
+.leg-meta-row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px;margin-top:10px;align-items:end}
+.leg-meta-row label{font-size:.84rem;color:var(--muted);font-weight:500;margin-bottom:4px}
+.leg-meta-row input,.leg-meta-row select{min-height:44px;font-size:1rem;padding:8px 10px}
+.globe-stage{width:min(100%,270px);margin:auto;aspect-ratio:9/16;border-radius:13px;overflow:hidden;background:#07080c;border:1px solid #5e4e37;cursor:pointer}
+.globe-stage canvas{display:block;width:100%;height:100%}
+.globe-seek{
+  display:block;width:100%;margin:6px 0 0;min-height:44px;cursor:pointer;
+  -webkit-appearance:none;appearance:none;background:transparent;
+}
+.globe-seek::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:#3a3126}
+.globe-seek::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;
+  background:var(--gold);border:2px solid #21180e;margin-top:-9px;box-shadow:0 2px 8px #0009;
+}
+.globe-seek::-moz-range-track{height:6px;border-radius:999px;background:#3a3126;border:0}
+.globe-seek::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--gold);border:2px solid #21180e;box-shadow:0 2px 8px #0009}
+.globe-seek:disabled{opacity:.45;cursor:not-allowed}
+.globe-time-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums;margin:0 0 10px}
+.globe-play-row{display:grid;grid-template-columns:1fr auto;gap:8px}
+.globe-play-row button{min-height:44px;font-size:.9rem;padding:8px 14px}
+.prog-wrap{display:flex;align-items:center;gap:10px;margin-top:10px}
+.prog-wrap progress{flex:1;height:8px;accent-color:var(--gold);border-radius:999px;overflow:hidden}
+.prog-pct{font-size:.84rem;font-weight:700;color:var(--gold);min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.status-ok{color:#9ad4b5!important;font-weight:650}
+.btn-cancel{width:100%;min-height:44px;color:var(--danger);border-color:var(--danger-edge)}
+.leg-km-row{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:8px}
+.leg-km-row input{min-height:44px;font-size:1rem}
+.finished-video{display:block;width:min(100%,210px);aspect-ratio:9/16;border-radius:11px;background:#07080c;border:1px solid var(--edge);margin:0 auto 6px;object-fit:contain}
+@media(max-width:920px),(max-height:520px){.globe-stage{width:min(100%,206px)}}
+@media(min-width:600px) and (max-width:920px) and (min-height:521px){.globe-stage{width:min(100%,250px)}}
+@media(min-width:921px) and (max-height:980px){.side-col{top:10px;gap:10px}.preview,.export{padding:14px 18px}.globe-stage{width:min(100%,214px,calc((100dvh - 300px)*9/16))}}
+@media(min-width:921px) and (max-height:780px){.side-col{position:static}}
+@media(max-width:420px){.globe-stage{width:min(100%,194px)}}
+@media(max-height:520px){.globe-stage{width:min(100%,176px)}}
+@media(max-width:520px){
+  .globe-opts{grid-template-columns:1fr 1fr}
+  .globe-opts>div:last-child{grid-column:1/-1}
+  .leg-meta-row{grid-template-columns:1fr;gap:8px}
+  .avatar-btns{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .avatar-btns.is-single{grid-template-columns:1fr}
+}
+@media(max-width:380px){.globe-opts-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="shell">
+  <div class="brand-link">
+    <a href="./?lang=en" id="brand-home" aria-label="CCESTA"><img src="ccesta.png?v=2" alt="CCESTA" width="90" height="17"></a>
+    <a class="brand-by" id="brand-by" href="https://thechrisxc.com/?lang=en">BY THECHRISXC</a>
+  </div>
+  <div class="locale" role="group" aria-label="Language">
+    <button type="button" lang="en" data-locale="en" aria-pressed="true">EN</button>
+    <button type="button" lang="zh-Hant" data-locale="zh-Hant" aria-pressed="false">繁中</button>
+  </div>
+</header>
+
+<main class="shell">
+  <div id="iab-banner" class="iab-banner" role="note" hidden>
+    <p data-key="iabNotice">Using an in-app browser? If saving or downloading doesn’t start, tap the menu and open in Safari or Chrome.</p>
+    <button type="button" class="iab-close" id="iab-close" aria-label="Dismiss notice">×</button>
+  </div>
+  <nav class="flight-modes" aria-label="Travel tools">
+    <a id="mode-single" href="./" data-key="single">Single flight</a>
+    <a id="mode-recap" href="recap.html" data-key="recap">Flight recap</a>
+    <a id="mode-globe" href="globe.html" aria-current="page" data-key="globe">Globe video</a>
+  </nav>
+
+  <div class="intro">
+    <p class="eyebrow" data-key="eyebrow">ANIMATED TRAVEL RECAP</p>
+    <h1 data-key="heading">Globe Travel Video</h1>
+    <p data-key="intro">Turn your flights, buses, trains and road trips into a 9:16 animated globe video with a recap card.</p>
+  </div>
+
+  <div class="studio">
+    <section class="controls" aria-label="Trip settings" id="settings">
+      <div>
+        <label for="title" data-key="title">End-card title</label>
+        <input id="title" maxlength="40" autocomplete="off" value="2026 Recap" placeholder="2026 Recap">
+      </div>
+
+      <div class="globe-opts">
+        <div>
+          <label for="pace" data-key="pace">Pace</label>
+          <select id="pace" class="globe-select">
+            <option value="fast" data-key="paceFast">Fast</option>
+            <option value="regular" selected data-key="paceReg">Regular</option>
+            <option value="slow" data-key="paceSlow">Relaxed</option>
+          </select>
+        </div>
+        <div>
+          <label for="quality" data-key="quality">Quality</label>
+          <select id="quality" class="globe-select">
+            <option value="1080" selected>1080p</option>
+            <option value="720" data-key="q720">720p · Faster</option>
+          </select>
+        </div>
+        <div>
+          <label for="vlang" data-key="vlang">Video text</label>
+          <select id="vlang" class="globe-select">
+            <option value="auto" selected data-key="vlangAuto">Follow page</option>
+            <option value="en">English</option>
+            <option value="zh-Hant">繁體中文</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="globe-opts-2">
+        <div>
+          <label for="theme" data-key="theme">Style</label>
+          <select id="theme" class="globe-select">
+            <option value="obsidian" selected data-key="themeDark">Obsidian Gold</option>
+            <option value="linen" data-key="themeLinen">Editorial Linen</option>
+          </select>
+        </div>
+        <div>
+          <label for="unit" data-key="unit">Distance unit</label>
+          <select id="unit" class="globe-select">
+            <option value="km" selected data-key="unitKm">Kilometres (km)</option>
+            <option value="mi" data-key="unitMi">Miles (mi)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="avatar-row">
+        <img id="avatar-img" class="avatar-thumb" src="sample-avatar.webp" alt="" width="46" height="46">
+        <div id="avatar-empty" class="avatar-empty" hidden>—</div>
+        <div class="avatar-info">
+          <strong data-key="avatarTitle">Route avatar (optional)</strong>
+          <small id="avatar-hint" data-key="avatarSample">Showing sample photo · follows your route</small>
+        </div>
+        <div class="avatar-btns">
+          <button type="button" id="avatar-upload-btn" data-key="avatarUpload">Upload</button>
+          <input id="avatar-file" type="file" accept="image/*" hidden>
+          <button type="button" id="avatar-remove" data-key="avatarRemove">Hide</button>
+        </div>
+      </div>
+
+      <p class="fine" id="draft-note" aria-live="polite"></p>
+
+      <div class="actions actions-pair recap-start">
+        <button id="sample" type="button" data-key="sample">Load example</button>
+        <button id="clear" type="button" data-key="clear">Clear route</button>
+      </div>
+
+      <div id="legs"></div>
+
+      <div class="add-row">
+        <button id="add" type="button" class="btn-primary" data-key="add">+ Add leg</button>
+        <button id="add-return" type="button" data-key="addReturn">+ Return leg</button>
+      </div>
+      <p class="fine" data-key="estimate">Distances are straight-line globe estimates unless you enter a custom distance or import GPX/KML. Draft saves automatically in this browser (tracks &amp; custom photos stay on-device and are not stored in drafts).</p>
+    </section>
+
+    <div class="side-col">
+      <section class="preview" aria-labelledby="preview-heading" id="preview">
+        <div class="bar">
+          <h2 id="preview-heading" tabindex="-1" data-key="preview">Live preview</h2>
+          <small id="spec">9:16 · 30 fps</small>
+        </div>
+        <div id="stage" class="globe-stage">
+          <canvas id="canvas" width="450" height="800" role="img" aria-label="Animated globe preview"></canvas>
+        </div>
+        <input id="seek" class="globe-seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="Preview timeline">
+        <div class="globe-time-row">
+          <span id="summary-meta">—</span>
+          <span id="time-label">0:00 / 0:00</span>
+        </div>
+        <div class="globe-play-row">
+          <button type="button" id="play" data-key="play">Play preview</button>
+          <button type="button" id="jump-end" data-key="seeEnd">End card</button>
+        </div>
+        <label class="safe-toggle" for="safe-guide">
+          <input type="checkbox" id="safe-guide">
+          <span data-key="safeGuide">Show IG Reels safe-zone guide (preview only)</span>
+        </label>
+      </section>
+
+      <section class="export" id="export-card" aria-labelledby="export-label">
+        <h2 id="export-label" data-key="exportTitle">Export</h2>
+        <div class="export-stack">
+          <video id="finished-video" class="finished-video" controls playsinline preload="metadata" hidden aria-label="Exported video"></video>
+          <button id="share-btn" class="btn-primary" type="button" data-key="share" hidden>Share / Save to Photos</button>
+          <a id="download-btn" class="download" hidden download data-key="download">Download video</a>
+          <button id="export-btn" class="btn-primary" type="button" data-key="exportVideo" disabled>Export video</button>
+          <button id="cancel-btn" class="btn-cancel" type="button" data-key="cancel" hidden>Cancel export</button>
+          <button id="card-btn" class="btn-secondary-full" type="button" data-key="saveCard" disabled>Save end-card PNG</button>
+        </div>
+        <div class="prog-wrap" id="prog-wrap" hidden>
+          <progress id="prog" max="1" value="0" aria-label="Export progress"></progress>
+          <span id="prog-pct" class="prog-pct">0%</span>
+        </div>
+        <p id="status" class="status-note" role="status" aria-live="polite"></p>
+        <p class="fine" data-key="exportNote">Silent MP4 (H.264) when supported, otherwise WebM · 720p is faster on phones. Nothing is uploaded.</p>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <div class="more-from-chris">
+      <p data-key="footer">More tutorials, free travel guides and photography tips.</p>
+      <a href="https://thechrisxc.com/?lang=en" id="creator-site" data-key="visit">Visit my website</a>
+    </div>
+    <div class="data-credit">
+      <span data-key="disclaimer">Map visuals and distances are for storytelling, not navigation.</span>
+      <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> ·
+      <a href="https://ourairports.com/data/" target="_blank" rel="noopener">OurAirports</a> ·
+      <a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> ·
+      <a href="media-engine-LICENSE.txt" target="_blank" rel="noopener">Mediabunny (MPL-2.0)</a> ·
+      <a href="https://github.com/Vanilagy/mediabunny" target="_blank" rel="noopener">Source</a>
+    </div>
+  </footer>
+</main>
+
+<div id="mobile-dock" class="mobile-dock" aria-hidden="true" inert>
+  <a href="#preview" class="dock-btn dock-preview" id="dock-preview" data-key="dockPreview">↑ Preview</a>
+  <a href="#export-card" class="dock-btn dock-export" id="dock-export" data-key="dockExport">Export video ↓</a>
+</div>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h2 id="confirm-title">Load example</h2>
+    <p id="confirm-text">Replace your current route?</p>
+    <div class="confirm-actions">
+      <button value="cancel" data-key="keep" autofocus>Keep my route</button>
+      <button id="confirm-ok" class="confirm-primary" value="ok">Load example</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="png-dialog" aria-labelledby="png-title">
+  <form method="dialog" class="png-bar">
+    <h2 id="png-title" data-key="cardTitle">Your end-card PNG</h2>
+    <button data-key="close" autofocus>Close</button>
+  </form>
+  <div class="png-body">
+    <div>
+      <p data-key="pngHelp">On a phone, press and hold the image. On a computer, right-click to save it.</p>
+      <div class="export-stack" style="margin-bottom:10px">
+        <button id="card-share-btn" class="btn-primary" type="button" data-key="share" hidden>Share / Save to Photos</button>
+        <a id="card-dl-btn" class="download" download="CCESTA-Recap-Card.png" data-key="downloadPng">Download PNG</a>
+      </div>
+    </div>
+    <img id="export-image" width="1080" height="1920" alt="">
+  </div>
+</dialog>
+</body>
+</html>

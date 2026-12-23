@@ -33,8 +33,7 @@ export function convertTrack(lines,geographic=false){
  let last=lines[0][0][1],km=0,x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
  const raw=lines.map(l=>l.map(([lat,lon],i)=>{
   if(i)km+=distance(l[i-1],l[i]);
-  while(lon-last>180)lon-=360;
-  while(lon-last<-180)lon+=360;
+  lon-=Math.round((lon-last)/360)*360;
   last=lon;x0=Math.min(x0,lon);x1=Math.max(x1,lon);y0=Math.min(y0,-lat);y1=Math.max(y1,-lat);
   return [lon,-lat];
  }));

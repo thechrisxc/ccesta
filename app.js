@@ -1,6 +1,6 @@
-import {city,initLocale,t,isZh,searchAirports} from './locale.mjs?v=3';
+import {city,initLocale,t,isZh,searchAirports,initIabBanner} from './locale.mjs?v=7';
 import {route,clock} from './route.mjs?v=3';
-import {readTrack,convertTrack,distance} from './track.mjs?v=3';
+import {readTrack,convertTrack,distance} from './track.mjs?v=4';
 
 const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getContext('2d'), status=$('status');
 const img=new Image();
@@ -28,10 +28,11 @@ function center(txt,y,size,weight=400,fill='#fff',tracking=0){
  }else ctx.fillText(txt,540,y);
 }
 
+function rrect(c,x,y,w,h,r){if(c.roundRect){c.roundRect(x,y,w,h,r);return}c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function draw(item){
  ctx.clearRect(0,0,1080,1920);
  if(!item){$('preview-summary').textContent=t('No preview yet. Check the flight details.');center(t('Choose two airports'),955,46,600);return}
- if($('panel').checked){ctx.fillStyle='rgba(0,0,0,.49)';ctx.beginPath();ctx.roundRect(150,309,780,1112,43);ctx.fill()}
+ if($('panel').checked){ctx.fillStyle='rgba(0,0,0,.49)';ctx.beginPath();rrect(ctx,150,309,780,1112,43);ctx.fill()}
  const {a,b,duration,km,segments}=item;
  center(a[0]+' → '+b[0],386,26,700,'#fff',2.1);
  const stats=[
@@ -76,13 +77,15 @@ function buildBlobNow(rendered){
    $('open-png').hidden=false;
    const shareOk=canSharePng(blob,downloadName);
    $('share-png').hidden=!shareOk;
-   link.classList.toggle('btn-secondary-full',shareOk);
-   link.style.background=shareOk?'#292319':'';
-   link.style.color=shareOk?'var(--cream)':'';
-   link.style.borderColor=shareOk?'var(--edge-strong)':'';
+   link.classList.toggle('is-secondary',shareOk);
    resolve(blob);
   },'image/png');
  });
+}
+
+function syncClear(id){
+ const btn=$(id+'-clear');
+ if(btn)btn.hidden=!$(id).value;
 }
 
 function update(immediateBlob=false){
@@ -115,7 +118,7 @@ function update(immediateBlob=false){
  const rendered=state;
  if(rendered){
   if(immediateBlob)buildBlobNow(rendered);
-  else blobTimer=setTimeout(()=>buildBlobNow(rendered),180);
+  else blobTimer=setTimeout(()=>buildBlobNow(rendered),100);
  }
 }
 
@@ -134,6 +137,7 @@ function select(id,a,{silent=false}={}){
  }
  committed[id]=a;selection[id]=a;
  $(id).value=a?a[0]+' · '+city(a):'';
+ syncClear(id);
  close(id);
  if(!silent)update(true);
 }
@@ -154,32 +158,40 @@ function options(id){
  if(!hits.length){const empty=document.createElement('div');empty.className='empty-hit';empty.textContent=t('No matching airport');box.append(empty)}
  box.hidden=false;input.setAttribute('aria-expanded','true');
  $(id+'-results').textContent=hits.length?t('{n} suggestions. Press Down Arrow to browse.').replace('{n}',hits.length):t('No matching airport');
+ const vh=window.visualViewport?.height||window.innerHeight;
+ if(matchMedia('(max-width: 920px), (max-height: 520px)').matches&&input.getBoundingClientRect().bottom+180>vh){
+  input.closest('.airports > div')?.scrollIntoView({block:'start',behavior:'instant'});
+ }
 }
 
 for(const id of ['from','to']){
- const input=$(id);
+ const input=$(id),fieldBox=input.closest('.airports > div');
  const reopen=()=>{if(!selection[id]&&input.value.trim()&&$(id+'-list').hidden)options(id)};
  input.addEventListener('focus',reopen);
  input.addEventListener('click',reopen);
- input.addEventListener('input',()=>{selection[id]=undefined;options(id);update()});
+ input.addEventListener('input',()=>{selection[id]=undefined;syncClear(id);options(id);update()});
  input.addEventListener('keydown',e=>{
   if(e.isComposing||e.keyCode===229)return;
   if(e.key==='Escape'){if(committed[id])select(id,committed[id]);else close(id)}
   if(e.key==='ArrowDown'){reopen();if(!$(id+'-list').hidden){e.preventDefault();$(id+'-list').querySelector('button')?.focus()}}
   if(e.key==='Enter'&&!$(id+'-list').hidden){e.preventDefault();$(id+'-list').querySelector('button')?.click()}
  });
+ $(id+'-clear')?.addEventListener('click',()=>{
+  input.value='';selection[id]=undefined;syncClear(id);close(id);update();input.focus();
+ });
  $(id+'-list').addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(committed[id])select(id,committed[id]);else close(id);input.focus()}
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling;(n||input).focus()}
  });
- input.parentElement.addEventListener('focusout',e=>{if(e.relatedTarget&&!input.parentElement.contains(e.relatedTarget))close(id)});
- document.addEventListener('pointerdown',e=>{if(!input.parentElement.contains(e.target))close(id)});
+ fieldBox.addEventListener('focusout',e=>{if(e.relatedTarget&&!fieldBox.contains(e.relatedTarget))close(id)});
+ document.addEventListener('pointerdown',e=>{if(!fieldBox.contains(e.target))close(id)});
 }
 
 let notice=['',false];
 function trackStatus(msg,error=false){notice=[msg,error];$('track-status').textContent=typeof msg==='function'?msg():t(msg);$('track-status').dataset.error=String(error)}
 function setTrack(item,msg){track=item;setRouteNews('');$('track-reset').hidden=!item;trackStatus(msg);update(true)}
 
+$('track-pick')?.addEventListener('click',()=>$('track').click());
 $('track').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
  const job=++readToken,a=selection.from,b=selection.to;
@@ -243,9 +255,7 @@ $('swap').addEventListener('click',()=>{
 });
 
 for(const id of ['hours','minutes','seconds'])$(id).addEventListener('input',()=>{
- dirty=true;
- if(exampleTime){const val=$(id).value;clearTime();$(id).value=val}
- update();
+ dirty=true;exampleTime=false;update();
 });
 $('km').addEventListener('input',()=>{dirty=true;update()});
 $('panel').addEventListener('input',()=>update(true));
@@ -263,6 +273,11 @@ async function ensureBlob(){
  return buildBlobNow(state);
 }
 
+async function doShare(){
+ const b=await ensureBlob();if(!b)return;
+ try{await navigator.share({files:[new File([b],downloadName,{type:'image/png'})],title:'CCESTA'})}catch{}
+}
+
 $('download').addEventListener('click',async e=>{
  if(!state){e.preventDefault();return}
  if(!downloadUrl){
@@ -275,14 +290,15 @@ $('download').addEventListener('click',async e=>{
  $('download-note').textContent=t('No download? Open the PNG image or try downloading again.');
 });
 
-$('share-png').addEventListener('click',async()=>{
- const b=await ensureBlob();if(!b)return;
- try{await navigator.share({files:[new File([b],downloadName,{type:'image/png'})],title:'CCESTA'})}catch{}
-});
+$('share-png').addEventListener('click',doShare);
+$('png-share')?.addEventListener('click',doShare);
 
 async function openZoom(){
  const dlg=$('png-dialog');if(!state||dlg.open)return;
  const b=await ensureBlob();if(!b||!downloadUrl)return;
+ const shareOk=canSharePng(b,downloadName);
+ if($('png-share'))$('png-share').hidden=!shareOk;
+ if($('png-dl')){$('png-dl').href=downloadUrl;$('png-dl').download=downloadName;$('png-dl').classList.toggle('is-secondary',shareOk)}
  $('export-image').src=downloadUrl;dlg.showModal();
 }
 $('open-png').addEventListener('click',openZoom);
@@ -291,6 +307,37 @@ $('png-dialog').addEventListener('close',()=>{
  $('export-image').removeAttribute('src');
  if(!$('open-png').hidden)$('open-png').focus({preventScroll:true});
 });
+
+// Tap backdrop outside any dialog to close
+for(const dlg of document.querySelectorAll('dialog')){
+ dlg.addEventListener('click',e=>{
+  if(e.target!==dlg||(!e.clientX&&!e.clientY))return;
+  const r=dlg.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();
+ });
+}
+
+// Smart floating mobile quick-dock (only visible when both preview & export are scrolled out of view and not typing)
+(()=>{
+ const dock=$('mobile-dock'),prev=$('preview'),exp=$('export-card');
+ if(!dock||!prev||!exp||!('IntersectionObserver' in window))return;
+ let prevVis=true,expVis=false;
+ const isTyping=()=>Boolean(document.activeElement?.matches?.('input:not([type=checkbox]):not([type=range]):not([type=file]),select,textarea'));
+ const sync=()=>{
+  const show=!prevVis&&!expVis&&!isTyping()&&!document.querySelector('dialog[open]');
+  dock.classList.toggle('is-visible',show);
+  dock.setAttribute('aria-hidden',String(!show));
+  dock.inert=!show;
+ };
+ const io=new IntersectionObserver(entries=>{
+  for(const e of entries){if(e.target===prev)prevVis=e.isIntersecting;if(e.target===exp)expVis=e.isIntersecting}
+  sync();
+ },{threshold:.05});
+ io.observe(prev);io.observe(exp);
+ document.addEventListener('focusin',sync);
+ document.addEventListener('focusout',()=>setTimeout(sync,120));
+ window.visualViewport?.addEventListener('resize',sync);
+})();
 
 (async()=>{
  try{
@@ -305,24 +352,27 @@ $('png-dialog').addEventListener('close',()=>{
  }catch{assetError=true;update()}
 })();
 update();
+initIabBanner();
 
 initLocale(()=>{
  for(const id of ['from','to']){
   const a=selection[id];
   if(a)$(id).value=a[0]+' · '+city(a);
+  syncClear(id);
   close(id);
  }
  const l=isZh()?'zh-Hant':'en';
  $('track').lang=l;
- const currentMode=$('mode-single'),nextMode=$('mode-recap');
+ const currentMode=$('mode-single'),nextMode=$('mode-recap'),globeMode=$('mode-globe');
  if(currentMode&&nextMode){
   currentMode.textContent=isZh()?'單段航班':'Single flight';currentMode.href='./?lang='+l;
   nextMode.textContent=isZh()?'航班回顧':'Flight recap';nextMode.href='recap.html?lang='+l;
-  currentMode.parentElement.setAttribute('aria-label',isZh()?'航班工具':'Flight tools');
+  if(globeMode){globeMode.textContent=isZh()?'地球影片':'Globe video';globeMode.href='globe.html?lang='+l}
+  currentMode.parentElement.setAttribute('aria-label',isZh()?'旅行工具':'Travel tools');
  }
  $('creator-site').href='https://thechrisxc.com/?lang='+l;
  $('brand-by').href='https://thechrisxc.com/?lang='+l;
- $('brand-home').href='./?lang='+l;
+ if($('brand-home'))$('brand-home').href='./?lang='+l;
  trackStatus(...notice);showExample(exampleShown);setRouteNews(routeNewsKey);
  update(true);
 });

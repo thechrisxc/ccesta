@@ -15,6 +15,11 @@ const zh={
  'Search by city, airport name or code, then choose a result.':'輸入城市、機場名或代碼，再從清單選一座機場。',
  'Add a flight time to show average speed.':'填寫飛行時間後，就會顯示平均速度。',
  'Jump to preview':'直接看預覽 ↓',
+ 'Preview':'看預覽',
+ 'Clear input':'清除輸入',
+ 'Dismiss notice':'關閉提示',
+ 'Using an in-app browser? If saving or downloading doesn’t start, tap the menu and open in Safari or Chrome.':'正在用 App 內建瀏覽器？若無法直接下載或存圖，請點右上角選單改用 Safari 或 Chrome 開啟。',
+ 'Import GPX / KML':'匯入 GPX／KML',
  'Save your sticker':'儲存貼紙',
  'Could not create the PNG. Try changing a setting.':'無法產生 PNG，調整一個設定後再試一次。',
  'Reading flight track…':'正在讀取航跡…',
@@ -32,7 +37,7 @@ const zh={
  'Pick two airports and download a transparent PNG for your video.':'選兩座機場，下載透明 PNG，就能把飛行路線加到影片上。',
  'Build your route':'選擇航線','Flight details':'航班資料',
  'Departure':'出發','Arrival':'抵達','Airport, city or code':'搜尋城市、機場或代碼',
- 'Swap airports':'交換出發和抵達','Load example':'套用範例：台北 → 大阪',
+ 'Swap airports':'交換出發和抵達','Load example':'載入範例',
  'Import a flight track':'匯入航跡檔','Advanced':'進階',
  'Choose a GPX or KML file. Screenshots won’t work. Your file stays on this device.':'選擇 GPX 或 KML 檔，截圖不能用。檔案不會上傳。',
  'Load the Osaka example?':'要換成台北 → 大阪嗎？',
@@ -69,10 +74,11 @@ const zh={
  'This track contains no movement.':'這份航跡沒有移動距離。'
 };
 
+// Taiwan-standard Traditional Chinese display names (first token) + search aliases
 export const aliases={
  // Taiwan / HK / Macau
  TPE:'台北桃園 臺北桃園 桃園國際機場 台灣',TSA:'台北松山 臺北松山 松山機場',KHH:'高雄小港 小港機場',RMQ:'台中清泉崗 臺中 台中機場',
- TNN:'台南 臺南',HUN:'花蓮',TTT:'台東 臺東',MZG:'澎湖馬公 馬公',KNH:'金門尚義',LZN:'馬祖南竿',MFK:'馬祖北竿',
+ TNN:'台南 臺南',CYI:'嘉義',HUN:'花蓮',TTT:'台東 臺東',MZG:'澎湖馬公 馬公',KNH:'金門尚義',LZN:'馬祖南竿',MFK:'馬祖北竿',GNI:'綠島',KYD:'蘭嶼',
  HKG:'香港 赤鱲角',MFM:'澳門',
  // Japan
  NRT:'東京成田 成田機場',HND:'東京羽田 羽田機場',KIX:'大阪關西 關西國際機場',ITM:'大阪伊丹 伊丹機場',UKB:'神戶',
@@ -83,24 +89,24 @@ export const aliases={
  // Korea
  ICN:'首爾仁川 仁川機場',GMP:'首爾金浦 金浦機場',PUS:'釜山金海',CJU:'濟州島 濟州',TAE:'大邱',CJJ:'清州',
  // Southeast Asia
- BKK:'曼谷蘇凡納布',DMK:'曼谷廊曼',CNX:'清邁',HKT:'普吉島 普吉',USM:'蘇梅島',KBV:'喀比 甲米',
+ BKK:'曼谷蘇凡納布',DMK:'曼谷廊曼',CNX:'清邁',HKT:'普吉島 普吉',USM:'蘇梅島',KBV:'喀比',
  SIN:'新加坡樟宜 樟宜',KUL:'吉隆坡',PEN:'檳城',BKI:'亞庇 沙巴',LGK:'蘭卡威',
  SGN:'胡志明市',HAN:'河內',DAD:'峴港',PQC:'富國島',CXR:'芽莊',
  MNL:'馬尼拉',CEB:'宿霧',MPH:'長灘島 卡蒂克蘭',CRK:'克拉克',
- DPS:'峇里島 巴厘島 伍拉賴',CGK:'雅加達',PNH:'金邊',SAI:'暹粒 吳哥窟',VTE:'永珍',RGN:'仰光',
- // Mainland China
+ DPS:'峇里島 伍拉賴',CGK:'雅加達',PNH:'金邊',SAI:'暹粒 吳哥窟',VTE:'永珍',RGN:'仰光',
+ // China
  PVG:'上海浦東',SHA:'上海虹橋',PEK:'北京首都',PKX:'北京大興',CAN:'廣州白雲',SZX:'深圳寶安',
  TFU:'成都天府',CTU:'成都雙流',CKG:'重慶',HGH:'杭州',NKG:'南京',XMN:'廈門',FOC:'福州',WUH:'武漢',XIY:'西安',TAO:'青島',
  // Europe
- VIE:'維也納',PRG:'布拉格',BTS:'布拉提斯拉瓦',BUD:'布達佩斯',BCN:'巴塞隆納',MAD:'馬德里',AGP:'馬拉加',SVQ:'塞維亞',
+ VIE:'維也納',SZG:'薩爾斯堡',INN:'因斯布魯克',PRG:'布拉格',BTS:'布拉提斯拉瓦',BUD:'布達佩斯',BCN:'巴塞隆納',MAD:'馬德里',AGP:'馬拉加',SVQ:'塞維亞',GRX:'格拉納達',
  LIS:'里斯本',OPO:'波多',LHR:'倫敦希斯洛',LGW:'倫敦蓋威克',STN:'倫敦史坦斯特',EDI:'愛丁堡',MAN:'曼徹斯特',DUB:'都柏林',
- CDG:'巴黎戴高樂',ORY:'巴黎奧利',NCE:'尼斯',AMS:'阿姆斯特丹 史基浦',BRU:'布魯塞爾',
+ CDG:'巴黎戴高樂',ORY:'巴黎奧利',NCE:'尼斯',LYS:'里昂',MRS:'馬賽',BOD:'波爾多',AMS:'阿姆斯特丹 史基浦',BRU:'布魯塞爾',
  FRA:'法蘭克福',MUC:'慕尼黑',BER:'柏林',DUS:'杜塞道夫',HAM:'漢堡',
- ZRH:'蘇黎世',GVA:'日內瓦',FCO:'羅馬',MXP:'米蘭馬爾彭薩',LIN:'米蘭利納特',VCE:'威尼斯',FLR:'佛羅倫斯',NAP:'拿坡里',
+ ZRH:'蘇黎世',GVA:'日內瓦',FCO:'羅馬',MXP:'米蘭馬爾彭薩',LIN:'米蘭利納特',VCE:'威尼斯',FLR:'佛羅倫斯',NAP:'拿坡里',PMO:'巴勒莫 西西里',CTA:'卡塔尼亞 西西里',
  CPH:'哥本哈根',ARN:'斯德哥爾摩',OSL:'奧斯陸',HEL:'赫爾辛基',KEF:'雷克雅維克 冰島',
- WAW:'華沙',KRK:'克拉科夫',ATH:'雅典',ZAG:'札格瑞布',DBV:'杜布羅夫尼克',LJU:'盧比安納',IST:'伊斯坦堡',SAW:'伊斯坦堡薩比哈',
+ WAW:'華沙',KRK:'克拉科夫',ATH:'雅典',JTR:'聖托里尼',JMK:'米克諾斯',ZAG:'札格瑞布',DBV:'杜布羅夫尼克',SPU:'斯普利特',ZAD:'札達爾',LJU:'盧比安納',IST:'伊斯坦堡',SAW:'伊斯坦堡薩比哈',
  // Middle East & South Asia
- DXB:'杜拜',AUH:'阿布達比',DOH:'杜哈 多哈',DEL:'德里 新德里',BOM:'孟買',CMB:'可倫坡',MLE:'馬爾地夫 馬列',CAI:'開羅',
+ DXB:'杜拜',AUH:'阿布達比',DOH:'杜哈',DEL:'德里 新德里',BOM:'孟買',CMB:'可倫坡',MLE:'馬爾地夫 馬列',CAI:'開羅',
  // North America
  LAX:'洛杉磯',ONT:'安大略 洛杉磯',SFO:'舊金山',SJC:'聖荷西',SEA:'西雅圖',SAN:'聖地牙哥',LAS:'拉斯維加斯',HNL:'檀香山 夏威夷',
  JFK:'紐約甘迺迪',EWR:'紐約紐華克',LGA:'紐約拉瓜迪亞',BOS:'波士頓',ORD:'芝加哥',IAH:'休士頓',DFW:'達拉斯',
@@ -110,7 +116,52 @@ export const aliases={
  SYD:'雪梨',MEL:'墨爾本',BNE:'布里斯本',PER:'伯斯',AKL:'奧克蘭',CHC:'基督城',ZQN:'皇后鎮',GUM:'關島',ROR:'帛琉'
 };
 
+// Clean English metro names where OurAirports lists suburbs, typos, or county suffixes
+export const EN_CITY={
+ TPE:'Taipei',TSA:'Taipei',KHH:'Kaohsiung',RMQ:'Taichung',TNN:'Tainan',CYI:'Chiayi',HUN:'Hualien',TTT:'Taitung',
+ MZG:'Penghu',KNH:'Kinmen',LZN:'Matsu',MFK:'Matsu',GNI:'Green Island',KYD:'Orchid Island',HKG:'Hong Kong',MFM:'Macao',
+ NRT:'Tokyo',HND:'Tokyo',KIX:'Osaka',ITM:'Osaka',CTS:'Sapporo',AKJ:'Asahikawa',SDJ:'Sendai',
+ NGO:'Nagoya',KMQ:'Kanazawa',KCZ:'Kochi',OKA:'Okinawa',IBR:'Ibaraki',FSZ:'Shizuoka',
+ ICN:'Seoul',GMP:'Seoul',PUS:'Busan',CJU:'Jeju',
+ BKK:'Bangkok',DMK:'Bangkok',USM:'Ko Samui',SIN:'Singapore',KUL:'Kuala Lumpur',BKI:'Kota Kinabalu',
+ HAN:'Hanoi',PQC:'Phu Quoc',CXR:'Nha Trang',MNL:'Manila',CEB:'Cebu',CRK:'Clark',DPS:'Bali',MPH:'Boracay',PNH:'Phnom Penh',
+ PVG:'Shanghai',SHA:'Shanghai',PEK:'Beijing',PKX:'Beijing',CAN:'Guangzhou',FOC:'Fuzhou',WUH:'Wuhan',TAO:'Qingdao',TFU:'Chengdu',CTU:'Chengdu',
+ VIE:'Vienna',PRG:'Prague',BTS:'Bratislava',BUD:'Budapest',BCN:'Barcelona',MAD:'Madrid',
+ LHR:'London',LGW:'London',STN:'London',EDI:'Edinburgh',MAN:'Manchester',
+ CDG:'Paris',ORY:'Paris',NCE:'Nice',LYS:'Lyon',MRS:'Marseille',BOD:'Bordeaux',AMS:'Amsterdam',BRU:'Brussels',FRA:'Frankfurt',
+ ZRH:'Zurich',FCO:'Rome',MXP:'Milan',LIN:'Milan',VCE:'Venice',FLR:'Florence',NAP:'Naples',PMO:'Palermo',CTA:'Catania',
+ ARN:'Stockholm',OSL:'Oslo',HEL:'Helsinki',KEF:'Reykjavik',KRK:'Krakow',
+ ATH:'Athens',JTR:'Santorini',JMK:'Mykonos',ZAG:'Zagreb',SPU:'Split',ZAD:'Zadar',LJU:'Ljubljana',IST:'Istanbul',SAW:'Istanbul',
+ MLE:'Maldives',LAX:'Los Angeles',ONT:'Los Angeles',SFO:'San Francisco',HNL:'Honolulu',
+ JFK:'New York',EWR:'New York',LGA:'New York',IAD:'Washington',YUL:'Montreal',
+ SYD:'Sydney',GUM:'Guam',ROR:'Palau'
+};
+
+// Primary international hubs ranked ahead of domestic/secondary airports in the same city
+const PRIMARY_HUBS=new Set([
+ 'TPE','NRT','HND','KIX','ICN','HKG','MFM','SIN','BKK','KUL','SGN','HAN','MNL','DPS','PVG','PEK','CAN','SZX',
+ 'LHR','CDG','FRA','MUC','BER','AMS','BRU','VIE','BTS','PRG','BUD','BCN','MAD','LIS','FCO','MXP','VCE','ZRH','GVA',
+ 'CPH','ARN','OSL','HEL','KEF','DUB','EDI','WAW','KRK','ATH','IST',
+ 'DXB','AUH','DOH','DEL','BOM','CAI',
+ 'JFK','LAX','SFO','ORD','SEA','BOS','ATL','MIA','DFW','IAH','IAD','HNL','LAS','YVR','YYZ','YUL','MEX',
+ 'GRU','EZE','SCL','LIM','BOG','SYD','MEL','BNE','AKL'
+]);
+
 export const norm=s=>String(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
+
+export function isInAppBrowser(){
+ return /Instagram|Line\/|FBAN|FBAV|Barcelona|Threads|MicroMessenger/i.test(navigator.userAgent||'');
+}
+export function initIabBanner(){
+ const b=document.getElementById('iab-banner');
+ if(!b||!isInAppBrowser())return;
+ try{if(sessionStorage.getItem('ccesta-iab-dismissed'))return}catch{}
+ b.hidden=false;
+ b.querySelector('.iab-close')?.addEventListener('click',()=>{
+  b.hidden=true;
+  try{sessionStorage.setItem('ccesta-iab-dismissed','1')}catch{}
+ });
+}
 
 const STORAGE_KEY='ccesta-language';
 export function detectLocale(){
@@ -131,28 +182,54 @@ export function saveLocale(val){
 let lang='en';
 export const isZh=()=>lang==='zh-Hant';
 export const t=s=>isZh()?zh[s]??s:s;
-export const city=a=>isZh()&&aliases[a[0]]?aliases[a[0]].split(' ')[0]:a[1]||a[2];
-export const cityFor=(a,l)=>l==='zh-Hant'&&aliases[a[0]]?aliases[a[0]].split(' ')[0]:a[1]||a[2];
+export const cityFor=(a,l)=>{
+ if(l==='zh-Hant'){
+  if(a[6])return a[6].split(' ')[0];
+  if(aliases[a[0]])return aliases[a[0]].split(' ')[0];
+ }
+ if(EN_CITY[a[0]])return EN_CITY[a[0]];
+ return (a[1]||a[2]||a[0]).replace(/\s*\([^)]*\)\s*$/,'');
+};
+export const city=a=>cityFor(a,lang);
 
 export function ensureIndex(airports){
  if(!airports.length||airports[0]._index!==undefined)return;
  for(const a of airports){
-  a._index=norm(a.slice(0,4).join(' ')+' '+(aliases[a[0]]??''));
-  a._code=a[0].toLowerCase();
+  const code=a[0];
+  const enMetro=EN_CITY[code]||'';
+  const zhAlias=a[6]||aliases[code]||'';
+  const rawCity=(a[1]||'').replace(/\s*\([^)]*\)\s*$/,'');
+  a._code=code.toLowerCase();
+  a._city=norm(enMetro||rawCity);
+  a._zh=norm(zhAlias);
+  a._index=norm(`${code} ${enMetro} ${a[1]||''} ${a[2]||''} ${a[3]||''} ${zhAlias}`);
+  a._tier=PRIMARY_HUBS.has(code)?2:(aliases[code]||code.startsWith('C:'))?1:0;
  }
 }
+
 export function searchAirports(airports,rawQuery,limit=7){
- const query=norm(rawQuery);
- if(!query)return [];
+ const q=norm(rawQuery);
+ if(!q)return [];
  ensureIndex(airports);
- return airports
-  .filter(a=>a._index.includes(query))
-  .sort((a,b)=>
-   Number(b._code===query)-Number(a._code===query)||
-   Number(b._code.startsWith(query))-Number(a._code.startsWith(query))||
-   Number(Boolean(aliases[b[0]]))-Number(Boolean(aliases[a[0]]))
-  )
-  .slice(0,limit);
+ const scored=[];
+ for(const a of airports){
+  if(!a._index.includes(q))continue;
+  let score=a._tier*50;
+  // Exact 3-letter IATA code match
+  if(a._code===q){
+   // Known hubs/aliased airports win immediately; obscure airstrips (e.g. TAI/BAR/BAN/TOK/SEO/HON) get lower priority so major cities starting with `q` rank above them
+   score+=a._tier>0?400:45;
+  }else if(a._code.startsWith(q)){
+   score+=a._tier>0?120:30;
+  }
+  // Exact or prefix match on primary metro city (EN or ZH)
+  if(a._city===q||a._zh.split(' ')[0]===q)score+=260;
+  else if(a._city.startsWith(q)||a._zh.startsWith(q)||a._zh.includes(' '+q))score+=190;
+  else if(a._index.includes(' '+q))score+=55;
+  scored.push([score,a]);
+ }
+ scored.sort((x,y)=>y[0]-x[0]||x[1]._code.localeCompare(y[1]._code));
+ return scored.slice(0,limit).map(x=>x[1]);
 }
 
 const original=[];

@@ -13,11 +13,12 @@
 <link rel="preload" href="ccesta-regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="ccesta-bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="airports.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="locale.mjs?v=3">
+<link rel="modulepreload" href="locale.mjs?v=7">
 <link rel="modulepreload" href="route.mjs?v=3">
-<link rel="modulepreload" href="track.mjs?v=3">
-<link rel="stylesheet" href="style.css?v=3">
-<script type="module" src="recap.mjs?v=4"></script>
+<link rel="modulepreload" href="track.mjs?v=4">
+<link rel="stylesheet" href="style.css?v=9">
+<script type="module" src="recap.mjs?v=9"></script>
+<script defer src="analytics.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CCESTA">
 <meta property="og:url" content="https://ccesta.thechrisxc.com/recap.html">
@@ -45,9 +46,14 @@
 </header>
 
 <main class="shell">
-  <nav class="flight-modes" aria-label="Flight tools">
+  <div id="iab-banner" class="iab-banner" role="note" hidden>
+    <p data-key="iabNotice">Using an in-app browser? If saving or downloading doesn’t start, tap the menu and open in Safari or Chrome.</p>
+    <button type="button" class="iab-close" id="iab-close" aria-label="Dismiss notice">×</button>
+  </div>
+  <nav class="flight-modes" aria-label="Travel tools">
     <a id="mode-single" href="./" data-key="single">Single flight</a>
     <a id="mode-recap" href="recap.html" aria-current="page" data-key="recap">Flight recap</a>
+    <a id="mode-globe" href="globe.html" data-key="globe">Globe video</a>
   </nav>
 
   <div class="intro">
@@ -58,7 +64,7 @@
 
   <div class="studio">
     <section class="controls" aria-label="Recap settings" id="settings">
-      <div class="pair">
+      <div class="pair pair-wide">
         <div>
           <label for="title" data-key="title">Title (optional)</label>
           <input id="title" maxlength="60" autocomplete="off" placeholder="e.g. 2026 FLIGHT RECAP">
@@ -71,10 +77,9 @@
       <p class="recap-hint" data-key="hint">Leave the title blank to hide it. Enter a month count to show your monthly average.</p>
       <p class="fine" id="draft-note" aria-live="polite"></p>
 
-      <div class="actions recap-start">
+      <div class="actions actions-pair recap-start">
         <button id="sample" type="button" data-key="sample">Load example</button>
         <button id="clear" type="button" data-key="clear">Clear flights</button>
-        <a class="preview-jump" href="#preview-heading" data-key="jump">Jump to preview ↓</a>
       </div>
 
       <div id="legs"></div>
@@ -103,9 +108,9 @@
         <p class="fine" data-key="bgHelp">Background won’t appear in your PNG. Tap preview to zoom.</p>
       </section>
 
-      <section class="export" aria-labelledby="export-label">
+      <section class="export" id="export-card" aria-labelledby="export-label">
         <h2 id="export-label" data-key="saveTitle">Save your sticker</h2>
-        <label class="toggle" style="margin-bottom:14px">
+        <label class="toggle" style="margin-bottom:10px">
           <input id="panel" type="checkbox">
           <span><strong data-key="panel">Add a translucent black backing</strong></span>
         </label>
@@ -123,12 +128,17 @@
 
   <footer>
     <div class="more-from-chris">
-      <p data-key="footer">More tutorials, free travel guides, and photography tips.</p>
+      <p data-key="footer">More tutorials, free travel guides and photography tips.</p>
       <a href="https://thechrisxc.com/?lang=en" id="creator-site" data-key="visit">Visit my website</a>
     </div>
     <div class="data-credit"><a href="https://ourairports.com/data/" target="_blank" rel="noopener" data-key="credit">Airport data: OurAirports</a></div>
   </footer>
 </main>
+
+<div id="mobile-dock" class="mobile-dock" aria-hidden="true" inert>
+  <a href="#preview" class="dock-btn dock-preview" id="dock-preview" data-key="dockPreview">↑ Preview</a>
+  <a href="#export-card" class="dock-btn dock-export" id="dock-export" data-key="dockSave">Save sticker ↓</a>
+</div>
 
 <dialog id="sample-dialog" aria-labelledby="sample-title">
   <form method="dialog">
@@ -146,8 +156,16 @@
     <h2 id="png-title" data-key="pngTitle">Your PNG image</h2>
     <button data-key="close" autofocus>Close</button>
   </form>
-  <p data-key="pngHelp">On a phone, press and hold the image. On a computer, right-click to save it.</p>
-  <img id="export-image" width="1080" height="1920" alt="">
+  <div class="png-body">
+    <div>
+      <p data-key="pngHelp">On a phone, press and hold the image. On a computer, right-click to save it.</p>
+      <div class="export-stack" style="margin-bottom:10px">
+        <button id="png-share" class="btn-primary" type="button" data-key="share" hidden>Share / Save to Photos</button>
+        <a id="png-dl" class="download" download="CCESTA-Flight-Recap.png" data-key="downloadPng">Download PNG</a>
+      </div>
+    </div>
+    <img id="export-image" width="1080" height="1920" alt="">
+  </div>
 </dialog>
 </body>
 </html>

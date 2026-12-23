@@ -9,48 +9,54 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/favicon-v2.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script defer src="/analytics.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#151411;--panel:#201d18;--edge:#42382b;--cream:#fcf3e5;--muted:#c8bba8;--gold:#EFD5A0}
 *{box-sizing:border-box}
-body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 80% 5%,#302719,transparent 38%),var(--bg);color:var(--cream);font:16px/1.55 system-ui,sans-serif}
-main{max-width:440px;width:100%;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:20px;padding:36px 26px}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 80% 5%,#302719,transparent 38%),var(--bg);color:var(--cream);font:16px/1.55 system-ui,-apple-system,"Noto Sans TC",sans-serif;-webkit-tap-highlight-color:rgba(239,213,160,.16)}
+main{max-width:480px;width:100%;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:20px;padding:32px 22px}
 .eyebrow{margin:0 0 10px;font-size:.8rem;letter-spacing:.14em;color:var(--gold);font-weight:650}
-h1{margin:0;font:normal 2rem/1.15 Georgia,serif}
+h1{margin:0;font:normal clamp(1.7rem,6vw,2rem)/1.15 Georgia,"Noto Serif TC",serif}
 p{margin:12px 0 0;color:var(--muted)}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
-a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:9px;text-decoration:none;font-weight:650}
+a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 16px;border-radius:10px;text-decoration:none;font-weight:650;touch-action:manipulation}
 .primary{background:var(--gold);color:#21180e}
 .secondary{border:1px solid #695942;color:var(--cream);background:#292319}
 a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:420px){.actions{display:grid;grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main>
   <p class="eyebrow">404 · CCESTA</p>
   <h1 id="h">Page not found</h1>
-  <p id="p">That route doesn’t exist. Head back to make a flight sticker.</p>
+  <p id="p">That route doesn’t exist. Head back to make a travel sticker or globe video.</p>
   <div class="actions">
-    <a class="primary" id="a1" href="/">Single flight</a>
-    <a class="secondary" id="a2" href="/recap.html">Flight recap</a>
+    <a class="primary" id="a1" href="/?lang=en">Single flight</a>
+    <a class="secondary" id="a2" href="/recap.html?lang=en">Flight recap</a>
+    <a class="secondary" id="a3" href="/globe.html?lang=en">Globe video</a>
   </div>
 </main>
 <script>
 try{
   const q=new URLSearchParams(location.search).get('lang');
-  let stored;
-  try { stored=localStorage.getItem('ccesta-language'); } catch {}
+  let stored='';
+  try{stored=localStorage.getItem('ccesta-language')||''}catch{}
   const s=q==='en'?'en':['zh','zh-TW','zh-Hant'].includes(q)?'zh-Hant':stored;
-  const linkLang=s==='zh-Hant'||(!s&&/^zh\b/i.test(navigator.language||''))?'zh-Hant':'en';
+  const langs=navigator.languages?.length?navigator.languages:[navigator.language||''];
+  const isZh=s==='zh-Hant'||(!s&&langs.some(l=>/^zh\b/i.test(l)&&!/hans|cn|sg/i.test(l)));
+  const linkLang=isZh?'zh-Hant':'en';
   document.getElementById('a1').href='/?lang='+linkLang;
   document.getElementById('a2').href='/recap.html?lang='+linkLang;
-
-  if(s==='zh-Hant'||(!s&&/^zh\b/i.test(navigator.language||''))){
+  document.getElementById('a3').href='/globe.html?lang='+linkLang;
+  if(isZh){
     document.documentElement.lang='zh-Hant';
     document.title='找不到頁面 · CCESTA';
     document.getElementById('h').textContent='找不到這個頁面';
-    document.getElementById('p').textContent='這個連結不存在，回到工具繼續製作飛行路線貼紙吧。';
+    document.getElementById('p').textContent='這個連結不存在，回到工具繼續製作飛行貼紙或地球旅行影片吧。';
     document.getElementById('a1').textContent='單段航班';
     document.getElementById('a2').textContent='航班回顧';
+    document.getElementById('a3').textContent='地球影片';
   }
 }catch{}
 </script>
