@@ -180,27 +180,47 @@ export function getActiveTheme(){
  if(cur==='light'||cur==='dark')return cur;
  return window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light';
 }
+export function syncUrlTheme(val){
+ try{
+  const u=new URL(location.href);
+  if(u.searchParams.has('theme')&&u.searchParams.get('theme')!==val){
+   u.searchParams.set('theme',val);
+   history.replaceState(null,'',u);
+  }
+ }catch{}
+}
+function updateThemeColorMeta(active){
+ try{
+  const hex=active==='dark'?'#151411':'#faf7f1';
+  let m=document.querySelector('meta[name="theme-color"]:not([media])');
+  if(!m){m=document.createElement('meta');m.name='theme-color';document.head.append(m)}
+  m.content=hex;
+ }catch{}
+}
 export function initTheme(onChange){
  const btn=document.getElementById('theme-toggle');
  const darkPref=window.matchMedia?.('(prefers-color-scheme: dark)');
- const apply=val=>{
+ const apply=(val,fromClick=false)=>{
   if(val==='light'||val==='dark')document.documentElement.dataset.theme=val;
   const active=getActiveTheme();
   btn?.setAttribute('aria-pressed',String(active==='dark'));
+  updateThemeColorMeta(active);
+  if(fromClick)syncUrlTheme(active);
   onChange?.(active);
  };
  const tq=new URLSearchParams(location.search).get('theme');
- if(tq==='light'||tq==='dark'){saveTheme(tq);apply(tq)}
- else{apply(readSavedTheme())}
+ if(tq==='light'||tq==='dark'){saveTheme(tq);apply(tq,false)}
+ else{apply(readSavedTheme(),false)}
  btn?.addEventListener('click',()=>{
   const next=getActiveTheme()==='dark'?'light':'dark';
   saveTheme(next);
-  apply(next);
+  apply(next,true);
  });
- darkPref?.addEventListener?.('change',()=>{if(!readSavedTheme())apply('')});
+ darkPref?.addEventListener?.('change',()=>{if(!readSavedTheme())apply('',false)});
  const sync=()=>{
   const saved=readSavedTheme();
-  if(saved&&saved!==document.documentElement.dataset.theme)apply(saved);
+  if(saved&&saved!==document.documentElement.dataset.theme)apply(saved,false);
+  else updateThemeColorMeta(getActiveTheme());
  };
  window.addEventListener('pageshow',sync);
  window.addEventListener('storage',e=>{if(e.key===THEME_KEY)sync()});
@@ -222,7 +242,11 @@ export function detectLocale(){
  const saved=readSavedLocale();
  if(saved)return saved;
  const langs=navigator.languages?.length?navigator.languages:[navigator.language||''];
- return langs.some(l=>/^zh\b/i.test(l)&&!/hans|cn|sg/i.test(l))?'zh-Hant':'en';
+ for(const l of langs){
+  if(/^en\b/i.test(l))return 'en';
+  if(/^zh\b/i.test(l))return /hans|cn|sg/i.test(l)?'en':'zh-Hant';
+ }
+ return 'en';
 }
 export function clearI18nPending(){
  document.documentElement.classList.remove('i18n-pending');
@@ -240,8 +264,7 @@ export function watchLocaleSync(getLang,onSync){
  const sync=()=>{
   const saved=readSavedLocale();
   if(saved&&saved!==getLang()){
-   onSync(saved);
-   syncUrlLang(saved);
+   if(onSync(saved)!==false)syncUrlLang(saved);
   }
  };
  window.addEventListener('pageshow',sync);

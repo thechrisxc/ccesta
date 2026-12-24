@@ -48,7 +48,7 @@ function getGrainPattern(ctx) {
   return _grainPattern;
 }
 
-// Cached tinted logo for light Editorial Linen theme
+// Cached two-tone antique-gold CC + espresso ESTA logo for Editorial Linen theme
 let _darkLogoSrc = null, _darkLogoCanvas = null;
 function getDarkLogo(logo) {
   if (!logo?.naturalWidth || typeof document === 'undefined') return logo;
@@ -58,8 +58,11 @@ function getDarkLogo(logo) {
   const lctx = c.getContext('2d');
   lctx.drawImage(logo, 0, 0);
   lctx.globalCompositeOperation = 'source-in';
+  const splitX = Math.round(c.width * 0.347);
+  lctx.fillStyle = '#84612d';
+  lctx.fillRect(0, 0, splitX, c.height);
   lctx.fillStyle = '#22201f';
-  lctx.fillRect(0, 0, c.width, c.height);
+  lctx.fillRect(splitX, 0, c.width - splitX, c.height);
   _darkLogoSrc = logo; _darkLogoCanvas = c;
   return c;
 }

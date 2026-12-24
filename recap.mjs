@@ -1,4 +1,4 @@
-import {cityFor,detectLocale,saveLocale,initTheme,getActiveTheme,searchAirports,initIabBanner,clearI18nPending,syncUrlLang,watchLocaleSync} from './locale.mjs?v=9';
+import {cityFor,detectLocale,saveLocale,initTheme,getActiveTheme,searchAirports,initIabBanner,clearI18nPending,syncUrlLang,watchLocaleSync} from './locale.mjs?v=10';
 import {route,clock} from './route.mjs?v=3';
 import {readTrack,distance,convertTrack} from './track.mjs?v=4';
 
@@ -125,23 +125,27 @@ const canShareTouch=supportsSharePng();
 
 function setBanner(key){draftBanner=key;$('draft-note').textContent=key?t(key):''}
 
+function flushDraftNow(){
+ clearTimeout(saveTimer);
+ if(!ready||isSample)return;
+ try{
+  const payload={
+   title:$('title').value,
+   months:$('months').value,
+   panel:$('panel').checked,
+   legs:tracks.map(f=>({a:f.a?.[0]||'',b:f.b?.[0]||'',h:f.h||'',m:f.m||'',s:f.s||''}))
+  };
+  const hasAny=payload.title.trim()||payload.months||payload.legs.some(l=>l.a||l.b||l.h||l.m||l.s);
+  if(hasAny)localStorage.setItem(DRAFT_KEY,JSON.stringify(payload));
+  else localStorage.removeItem(DRAFT_KEY);
+ }catch{}
+}
 function scheduleSaveDraft(){
  if(!ready||isSample)return;
  clearTimeout(saveTimer);
- saveTimer=setTimeout(()=>{
-  try{
-   const payload={
-    title:$('title').value,
-    months:$('months').value,
-    panel:$('panel').checked,
-    legs:tracks.map(f=>({a:f.a?.[0]||'',b:f.b?.[0]||'',h:f.h||'',m:f.m||'',s:f.s||''}))
-   };
-   const hasAny=payload.title.trim()||payload.months||payload.legs.some(l=>l.a||l.b||l.h||l.m||l.s);
-   if(hasAny)localStorage.setItem(DRAFT_KEY,JSON.stringify(payload));
-   else localStorage.removeItem(DRAFT_KEY);
-  }catch{}
- },200);
+ saveTimer=setTimeout(flushDraftNow,200);
 }
+window.addEventListener('pagehide',flushDraftNow);
 function clearDraft(){clearTimeout(saveTimer);try{localStorage.removeItem(DRAFT_KEY)}catch{}}
 function markEdited(){if(isSample){isSample=false;setBanner('')}else if(draftBanner==='draftRestored'){setBanner('')}scheduleSaveDraft()}
 
@@ -222,7 +226,7 @@ function mount(){
    const clearBtn=create('button',{type:'button',class:'combo-clear','aria-label':t('clearInput')},'×');
    clearBtn.hidden=!input.value;
    wrap.append(input,clearBtn);
-   const res=create('div',{id:id+'-results',class:'choices',hidden:''});
+   const res=create('div',{id:id+'-results',class:'choices',role:'listbox',hidden:''});
    box.append(wrap,res);grid.append(box);
    const close=()=>{res.hidden=true;input.setAttribute('aria-expanded','false')};
    const pick=(a,fromKey=false)=>{
@@ -237,7 +241,7 @@ function mount(){
     if(!q){close();return}
     const hits=searchAirports(air,q,7);
     for(const a of hits){
-     const btn=create('button',{type:'button'});
+     const btn=create('button',{type:'button',role:'option'});
      btn.append(create('span',{},airportName(a)+' ('+a[3]+')'),create('small',{},a[2]));
      btn.onclick=e=>pick(a,e.detail===0);
      btn.onkeydown=e=>{
@@ -530,26 +534,23 @@ function applyLocale(){
  for(const b of localeButtons)b.setAttribute('aria-pressed',String(b.dataset.locale===lang));
  document.querySelectorAll('[data-key]').forEach(x=>{const v=t(x.dataset.key);if(typeof v==='string')x.textContent=v});
  $('title').placeholder=t('example');
- $('mode-single').href='./?lang='+lang;
- $('mode-recap').href='recap.html?lang='+lang;
- if($('mode-globe'))$('mode-globe').href='globe.html?lang='+lang;
+ const th=getActiveTheme();
+ const qs='?lang='+lang+(document.documentElement.dataset.theme?'&theme='+th:'');
+ $('mode-single').href='./'+qs;
+ $('mode-recap').href='recap.html'+qs;
+ if($('mode-globe'))$('mode-globe').href='globe.html'+qs;
  $('mode-single').parentElement.setAttribute('aria-label',t('group'));
  $('settings').setAttribute('aria-label',t('recap'));
  document.querySelector('.preview-buttons')?.setAttribute('aria-label',lang==='zh-Hant'?'預覽背景':'Preview background');
  if($('iab-close'))$('iab-close').setAttribute('aria-label',t('dismissNotice'));
- const th=getActiveTheme();
  $('creator-site').href='https://thechrisxc.com/?lang='+lang+'&theme='+th;
  $('brand-by').href='https://thechrisxc.com/?lang='+lang+'&theme='+th;
  if($('theme-toggle')){const tl=lang==='zh-Hant'?'切換淺色或深色模式':'Toggle light or dark mode';$('theme-toggle').setAttribute('aria-label',tl);$('theme-toggle').title=tl}
- if($('brand-home'))$('brand-home').href='./?lang='+lang;
+ if($('brand-home'))$('brand-home').href='./'+qs;
  setBanner(draftBanner);
  mount();
  clearI18nPending();
 }
-initTheme(th=>{
- $('creator-site').href='https://thechrisxc.com/?lang='+lang+'&theme='+th;
- $('brand-by').href='https://thechrisxc.com/?lang='+lang+'&theme='+th;
-});
 for(const b of localeButtons)b.onclick=()=>{
  if(b.dataset.locale===lang)return;
  lang=b.dataset.locale;saveLocale(lang);
@@ -677,6 +678,15 @@ for(const mode of ['dark','light','grid']){
 ['title','months','panel'].forEach(id=>$(id).addEventListener('input',()=>{markEdited();update()}));
 $('save').onclick=()=>{const rec=update();if(rec)download(rec.models,$('title').value.trim(),rec.months,'CCESTA-Flight-Recap')};
 
+initTheme(th=>{
+ const qs='?lang='+lang+(document.documentElement.dataset.theme?'&theme='+th:'');
+ $('creator-site').href='https://thechrisxc.com/?lang='+lang+'&theme='+th;
+ $('brand-by').href='https://thechrisxc.com/?lang='+lang+'&theme='+th;
+ $('mode-single').href='./'+qs;
+ $('mode-recap').href='recap.html'+qs;
+ $('mode-globe').href='globe.html'+qs;
+ if($('brand-home'))$('brand-home').href='./'+qs;
+});
 applyLocale();
 initIabBanner();
 Promise.all([

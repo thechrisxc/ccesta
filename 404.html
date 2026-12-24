@@ -19,7 +19,7 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#151411;--glow:radial-gradient(ellipse at 80% 5%,#302719,transparent 38%);--panel:#201d18;--edge:#42382b;--edge-strong:#695942;--cream:#fcf3e5;--muted:#c8bba8;--gold:#EFD5A0;--primary-bg:#EFD5A0;--primary-ink:#21180e;--btn-bg:#292319}
 *{box-sizing:border-box}
 html{background:var(--bg)}
-body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));background:var(--glow),var(--bg);color:var(--cream);font:16px/1.55 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:var(--glow),var(--bg);color:var(--cream);font:16px/1.55 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
 main{max-width:480px;width:100%;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:32px 22px}
 .eyebrow{margin:0 0 10px;font-size:.8rem;letter-spacing:.14em;color:var(--gold);font-weight:650}
 h1{margin:0;font:normal clamp(1.7rem,6vw,2rem)/1.15 Georgia,"Noto Serif TC","PingFang TC",serif}
@@ -49,12 +49,18 @@ try{
   let s=q==='en'?'en':['zh','zh-TW','zh-Hant'].includes(q)?'zh-Hant':'';
   if(s){try{localStorage.setItem(k,s)}catch{}}
   else{try{s=localStorage.getItem(k)||''}catch{}}
-  const langs=navigator.languages?.length?navigator.languages:[navigator.language||''];
-  const isZh=s==='zh-Hant'||(!s&&langs.some(l=>/^zh\b/i.test(l)&&!/hans|cn|sg/i.test(l)));
+  if(!s){
+    const langs=navigator.languages?.length?navigator.languages:[navigator.language||''];
+    s='en';
+    for(const l of langs){if(/^en\b/i.test(l)){s='en';break}if(/^zh\b/i.test(l)){s=/hans|cn|sg/i.test(l)?'en':'zh-Hant';break}}
+  }
+  const isZh=s==='zh-Hant';
   const linkLang=isZh?'zh-Hant':'en';
-  document.getElementById('a1').href='/?lang='+linkLang;
-  document.getElementById('a2').href='/recap.html?lang='+linkLang;
-  document.getElementById('a3').href='/globe.html?lang='+linkLang;
+  const th=document.documentElement.dataset.theme;
+  const qs='?lang='+linkLang+(th?'&theme='+th:'');
+  document.getElementById('a1').href='/'+qs;
+  document.getElementById('a2').href='/recap.html'+qs;
+  document.getElementById('a3').href='/globe.html'+qs;
   if(isZh){
     document.documentElement.lang='zh-Hant';
     document.title='找不到頁面 · CCESTA';

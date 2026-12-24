@@ -1,4 +1,4 @@
-import {city,initLocale,initTheme,getActiveTheme,t,isZh,searchAirports,initIabBanner} from './locale.mjs?v=9';
+import {city,initLocale,initTheme,getActiveTheme,t,isZh,searchAirports,initIabBanner} from './locale.mjs?v=10';
 import {route,clock} from './route.mjs?v=3';
 import {readTrack,convertTrack,distance} from './track.mjs?v=4';
 
@@ -148,7 +148,7 @@ function options(id){
  const hits=searchAirports(airports,q,7);
  box.replaceChildren();
  for(const a of hits){
-  const btn=document.createElement('button');btn.type='button';
+  const btn=document.createElement('button');btn.type='button';btn.setAttribute('role','option');
   const heading=document.createElement('span');heading.textContent=a[0]+' · '+city(a)+' ('+a[3]+')';
   const name=document.createElement('small');name.textContent=a[2];
   btn.append(heading,name);
@@ -371,17 +371,26 @@ initLocale(()=>{
  }
  const syncExternalLinks=()=>{
   const l=isZh()?'zh-Hant':'en',th=getActiveTheme();
+  const qs='?lang='+l+(document.documentElement.dataset.theme?'&theme='+th:'');
   $('creator-site').href='https://thechrisxc.com/?lang='+l+'&theme='+th;
   $('brand-by').href='https://thechrisxc.com/?lang='+l+'&theme='+th;
+  if($('mode-single'))$('mode-single').href='./'+qs;
+  if($('mode-recap'))$('mode-recap').href='recap.html'+qs;
+  if($('mode-globe'))$('mode-globe').href='globe.html'+qs;
+  if($('brand-home'))$('brand-home').href='./'+qs;
   if($('theme-toggle'))$('theme-toggle').title=t('Toggle light or dark mode');
  };
  syncExternalLinks();
- if($('brand-home'))$('brand-home').href='./?lang='+l;
  trackStatus(...notice);showExample(exampleShown);setRouteNews(routeNewsKey);
  update(true);
 });
 initTheme(()=>{
  const l=isZh()?'zh-Hant':'en',th=getActiveTheme();
+ const qs='?lang='+l+(document.documentElement.dataset.theme?'&theme='+th:'');
  $('creator-site').href='https://thechrisxc.com/?lang='+l+'&theme='+th;
  $('brand-by').href='https://thechrisxc.com/?lang='+l+'&theme='+th;
+ if($('mode-single'))$('mode-single').href='./'+qs;
+ if($('mode-recap'))$('mode-recap').href='recap.html'+qs;
+ if($('mode-globe'))$('mode-globe').href='globe.html'+qs;
+ if($('brand-home'))$('brand-home').href='./'+qs;
 });

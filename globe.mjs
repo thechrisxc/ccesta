@@ -1,7 +1,7 @@
-import { detectLocale, saveLocale, initTheme, getActiveTheme, searchAirports, initIabBanner, clearI18nPending, syncUrlLang, watchLocaleSync } from './locale.mjs?v=9';
+import { detectLocale, saveLocale, initTheme, getActiveTheme, searchAirports, initIabBanner, clearI18nPending, syncUrlLang, watchLocaleSync } from './locale.mjs?v=10';
 import { readTrack, distance } from './track.mjs?v=4';
 import { EXTRA_CITIES, shortCity, placeDisplayCode, loadTransportSprites } from './globe-data.mjs?v=5';
-import { LW, LH, decodeWorld, greatCircleKm, buildTimeline, renderGlobeFrame } from './globe-renderer.mjs?v=6';
+import { LW, LH, decodeWorld, greatCircleKm, buildTimeline, renderGlobeFrame } from './globe-renderer.mjs?v=7';
 
 const en = {
   pageTitle: 'CCESTA · Globe Travel Video',
@@ -57,6 +57,7 @@ const en = {
   renderingWebm: 'Rendering WebM… keep this tab open.',
   recordingLive: 'Recording video… keep this tab open.',
   cancelled: 'Export cancelled.',
+  interrupted: 'Export paused because the page went to the background. Keep this tab open and try again.',
   done: (fmt, sz) => `Done · ${fmt} (${sz}). Ready to save.`,
   cardSaved: 'End-card PNG downloaded (1080 × 1920).',
   unsupported: 'This browser cannot export video. Try the latest Safari or Chrome.',
@@ -124,6 +125,7 @@ const zh = {
   renderingWebm: '正在逐格匯出 WebM…請保持此頁開啟。',
   recordingLive: '正在錄製影片…請保持此頁開啟。',
   cancelled: '已取消匯出。',
+  interrupted: '匯出因切換分頁或鎖定螢幕而中斷，請保持此頁開啟再試一次。',
   done: (fmt, sz) => `匯出完成 · ${fmt}（${sz}），可直接儲存。`,
   cardSaved: '已下載片尾卡 PNG（1080 × 1920）。',
   unsupported: '此瀏覽器不支援匯出影片，請改用最新版 Safari 或 Chrome。',
@@ -152,9 +154,9 @@ let places = [], byCode = new Map(), world = null, flags = null, sprites = null;
 const logo = new Image();
 let sampleAvatarImg = null, avatarImg = null, avatarMode = 'sample';
 let customAvatarUrl = null;
-let legs = [], count = 0, ready = false, loadFailed = false, isSample = false, bannerKey = '';
+let legs = [], count = 0, ready = false, loadFailed = false, isSample = false, bannerKey = '', userChoseStyle = false;
 let tl = null, curT = 0, playing = false, raf = 0, playStart = 0, restartOnPlay = false;
-let exporting = false, exportCancelled = false, wakeLock = null, saveTimer = 0, savingCard = false;
+let exporting = false, exportCancelled = false, wakeLock = null, saveTimer = 0, savingCard = false, avatarGen = 0, pendingExternalLang = '';
 let lastBlob = null, lastUrl = null, lastName = '', cardBlob = null, cardUrl = null;
 let statusState = { key: '', tone: '', args: [] };
 let mediaEngine = null;
@@ -192,7 +194,7 @@ function updateAvatarUI() {
 }
 
 function invalidateExport() {
-  if (statusState.tone === 'ok' || ['cancelled', 'unsupported', 'exportErr'].includes(statusState.key)) setStatus('');
+  if (statusState.tone === 'ok' || ['cancelled', 'interrupted', 'unsupported', 'exportErr'].includes(statusState.key)) setStatus('');
   if (cardUrl) { URL.revokeObjectURL(cardUrl); cardUrl = null; cardBlob = null; }
   if (!lastUrl) return;
   const fv = $('finished-video');
@@ -207,27 +209,31 @@ function invalidateExport() {
   $('export-btn').classList.remove('btn-secondary-full');
 }
 
+function flushSaveNow() {
+  clearTimeout(saveTimer);
+  if (!ready || isSample) return;
+  try {
+    const payload = {
+      title: $('title').value,
+      pace: $('pace').value,
+      quality: $('quality').value,
+      vlang: $('vlang').value,
+      theme: $('theme')?.value || 'obsidian',
+      unit: $('unit')?.value || 'km',
+      // Privacy guardrail: never restore sample avatar onto a saved custom/user draft!
+      avatarHidden: avatarMode !== 'sample',
+      legs: legs.map(l => ({ a: l.a?.[0] || '', b: l.b?.[0] || '', mode: l.mode, op: l.operator || '', km: l.customKm || '' }))
+    };
+    if (payload.legs.some(x => x.a || x.b)) localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+    else localStorage.removeItem(DRAFT_KEY);
+  } catch {}
+}
 function scheduleSave() {
   if (!ready || isSample) return;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    try {
-      const payload = {
-        title: $('title').value,
-        pace: $('pace').value,
-        quality: $('quality').value,
-        vlang: $('vlang').value,
-        theme: $('theme')?.value || 'obsidian',
-        unit: $('unit')?.value || 'km',
-        // Privacy guardrail: never restore sample avatar onto a saved custom/user draft!
-        avatarHidden: avatarMode !== 'sample',
-        legs: legs.map(l => ({ a: l.a?.[0] || '', b: l.b?.[0] || '', mode: l.mode, op: l.operator || '', km: l.customKm || '' }))
-      };
-      if (payload.legs.some(x => x.a || x.b)) localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
-      else localStorage.removeItem(DRAFT_KEY);
-    } catch {}
-  }, 220);
+  saveTimer = setTimeout(flushSaveNow, 220);
 }
+window.addEventListener('pagehide', flushSaveNow);
 function clearDraft() { clearTimeout(saveTimer); try { localStorage.removeItem(DRAFT_KEY); } catch {} }
 function hideSampleAvatar() {
   if (avatarMode === 'sample') {
@@ -392,7 +398,7 @@ function syncControls(rebuildTl = true) {
     else if (legs.some(l => Number.isNaN(parseKm(l)))) setStatus('badKm', 'error');
     else if (legs.some(l => l.a && l.b && l.a[0] === l.b[0])) setStatus('dup', 'error');
     else if (!allValid) setStatus(legs.length === 1 && !legs[0].at && !legs[0].bt ? 'empty' : 'miss');
-    else if (!['cancelled', 'unsupported', 'exportErr'].includes(statusState.key)) setStatus('');
+    else if (!['cancelled', 'interrupted', 'unsupported', 'exportErr'].includes(statusState.key)) setStatus('');
   }
   drawPreview();
   return allValid;
@@ -454,7 +460,7 @@ function mount() {
       clrBtn.hidden = !inp.value || exporting;
       clrBtn.disabled = exporting;
       wrap.append(inp, clrBtn);
-      const res = create('div', { id: id + '-res', class: 'choices', hidden: '' });
+      const res = create('div', { id: id + '-res', class: 'choices', role: 'listbox', hidden: '' });
       box.append(wrap, res); grid.append(box);
 
       const close = () => { res.hidden = true; inp.setAttribute('aria-expanded', 'false'); };
@@ -462,12 +468,17 @@ function mount() {
       const pick = (p, fromKey = false) => {
         stopPlay();
         const prevCode = l[k]?.[0];
+        const changed = Boolean(prevCode && prevCode !== p[0]);
         l[k] = p; l[k + 't'] = p[0]; l.trackPoints = null; l.trackKm = null; l.trackErr = false; l.importToken = null; l.reading = false;
-        // If user changes a stop on a sample leg, clear prefilled sample distance & operator so new route isn't stuck with old km!
-        if (l.sampleDefaults && prevCode !== p[0]) {
-          if (l.customKm === l.sampleDefaults.km) l.customKm = '';
-          if (l.operator === l.sampleDefaults.op) l.operator = '';
-          l.sampleDefaults = null;
+        // Clear stale custom distance whenever origin/destination changes so new route isn't stuck with old km
+        if (changed) {
+          if (l.sampleDefaults) {
+            if (l.customKm === l.sampleDefaults.km) l.customKm = '';
+            if (l.operator === l.sampleDefaults.op) l.operator = '';
+            l.sampleDefaults = null;
+          } else if (l.customKm) {
+            l.customKm = '';
+          }
           markEdited(); mount();
           if (fromKey) document.getElementById(id)?.focus({ preventScroll: true });
           return;
@@ -482,7 +493,7 @@ function mount() {
         if (!q) { close(); return; }
         const hits = searchAirports(places, q, 7);
         for (const p of hits) {
-          const btn = create('button', { type: 'button' });
+          const btn = create('button', { type: 'button', role: 'option' });
           btn.append(create('span', {}, `${placeLabel(p)} (${p[3]})`), create('small', {}, p[2]));
           btn.onclick = e => pick(p, e.detail === 0);
           btn.onkeydown = e => {
@@ -617,6 +628,7 @@ function mount() {
 
 function loadSample() {
   stopPlay(); invalidateExport(); clearDraft();
+  userChoseStyle = false;
   const vl = videoLang();
   $('title').value = vl === 'zh-Hant' ? zh.titleDefault : en.titleDefault;
   if (avatarMode !== 'custom' && sampleAvatarImg) { avatarMode = 'sample'; avatarImg = sampleAvatarImg; updateAvatarUI(); }
@@ -759,25 +771,39 @@ async function liveExport(tlSnap, w, h, bitrate) {
   catch { try { rec = new MediaRecorder(stream, { mimeType: mime }); } catch { rec = new MediaRecorder(stream); } }
   setStatus('recordingLive');
   const chunks = [];
-  let timer = 0, finishedNormally = false;
+  let timer = 0, watchdog = 0, finishedNormally = false, interrupted = false;
+  const onVis = () => {
+    if (document.hidden && !finishedNormally && !exportCancelled) {
+      interrupted = true;
+      if (rec.state !== 'inactive') try { rec.stop(); } catch {}
+    }
+  };
+  document.addEventListener('visibilitychange', onVis);
   try {
     const blob = await new Promise((resolve, reject) => {
       let done = false;
-      const fail = e => { if (!done) { done = true; clearTimeout(timer); reject(e); } };
+      const fail = e => { if (!done) { done = true; clearTimeout(timer); clearTimeout(watchdog); reject(e); } };
       rec.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
       rec.onerror = () => fail(Error('recorder'));
       rec.onstop = () => {
-        if (done) return; done = true; clearTimeout(timer);
+        if (done) return; done = true; clearTimeout(timer); clearTimeout(watchdog);
         if (exportCancelled) reject(Error('cancelled'));
-        else if (!finishedNormally && !chunks.length) reject(Error('recorder'));
+        else if (interrupted) reject(Error('interrupted'));
+        else if (!finishedNormally || !chunks.length) reject(Error('recorder'));
         else resolve(new Blob(chunks, { type: rec.mimeType || mime }));
       };
       rec.start(250);
       const start = performance.now(), len = tlSnap.totalSec;
+      watchdog = setTimeout(() => {
+        interrupted = true;
+        if (rec.state !== 'inactive') try { rec.stop(); } catch {}
+        fail(Error('recorder'));
+      }, Math.max(20000, (len + 15) * 1000));
       let k = 0;
       const tick = () => {
         try {
           if (exportCancelled) { if (rec.state !== 'inactive') try { rec.stop(); } catch {} fail(Error('cancelled')); return; }
+          if (interrupted) { if (rec.state !== 'inactive') try { rec.stop(); } catch {} fail(Error('interrupted')); return; }
           if (rec.state !== 'recording') return;
           const el = Math.min(len, (performance.now() - start) / 1000);
           renderGlobeFrame(stage, sctx, tlSnap, el, opts);
@@ -798,7 +824,9 @@ async function liveExport(tlSnap, w, h, bitrate) {
     });
     return blob;
   } finally {
+    document.removeEventListener('visibilitychange', onVis);
     clearTimeout(timer);
+    clearTimeout(watchdog);
     if (rec.state !== 'inactive') try { rec.stop(); } catch {}
     stream.getTracks().forEach(tr => tr.stop());
     stage.width = 1; stage.height = 1;
@@ -849,6 +877,7 @@ async function runExport() {
     curT = tlSnap.totalSec - 0.1; restartOnPlay = true;
   } catch (e) {
     if (e.message === 'cancelled') setStatus('cancelled');
+    else if (e.message === 'interrupted') setStatus('interrupted', 'error');
     else if (e.message === 'unsupported') setStatus('unsupported', 'error');
     else { console.warn('CCESTA globe export error:', e); setStatus('exportErr', 'error'); }
   } finally {
@@ -856,6 +885,13 @@ async function runExport() {
     exporting = false;
     $('prog-wrap').hidden = true;
     setExportLock(false);
+    if (pendingExternalLang && pendingExternalLang !== lang) {
+      const nxt = pendingExternalLang; pendingExternalLang = '';
+      lang = nxt;
+      if ($('vlang').value === 'auto') invalidateExport();
+      syncUrlLang(lang);
+      applyLocale();
+    }
   }
 }
 
@@ -869,7 +905,8 @@ async function saveEndCard() {
     renderGlobeFrame(c, c.getContext('2d', { alpha: false }), tlSnap, tlSnap.totalSec - 0.05, renderOpts(true));
     const blob = await new Promise(res => c.toBlob(res, 'image/png'));
     c.width = 1; c.height = 1;
-    if (!blob || tl !== tlSnap) return;
+    if (!blob) { setStatus('exportErr', 'error'); return; }
+    if (tl !== tlSnap) return;
     if (cardUrl) URL.revokeObjectURL(cardUrl);
     cardBlob = blob;
     cardUrl = URL.createObjectURL(blob);
@@ -906,11 +943,12 @@ function applyLocale() {
     $('title').value = vl === 'zh-Hant' ? zh.titleDefault : en.titleDefault;
   }
   $('title').placeholder = vl === 'zh-Hant' ? zh.titleDefault : en.titleDefault;
-  $('mode-single').href = './?lang=' + lang;
-  $('mode-recap').href = 'recap.html?lang=' + lang;
-  $('mode-globe').href = 'globe.html?lang=' + lang;
-  $('mode-single').parentElement.setAttribute('aria-label', t('group'));
   const th = getActiveTheme();
+  const qs = '?lang=' + lang + (document.documentElement.dataset.theme ? '&theme=' + th : '');
+  $('mode-single').href = './' + qs;
+  $('mode-recap').href = 'recap.html' + qs;
+  $('mode-globe').href = 'globe.html' + qs;
+  $('mode-single').parentElement.setAttribute('aria-label', t('group'));
   $('creator-site').href = 'https://thechrisxc.com/?lang=' + lang + '&theme=' + th;
   $('brand-by').href = 'https://thechrisxc.com/?lang=' + lang + '&theme=' + th;
   if ($('theme-toggle')) {
@@ -918,7 +956,7 @@ function applyLocale() {
     $('theme-toggle').setAttribute('aria-label', tl);
     $('theme-toggle').title = tl;
   }
-  if ($('brand-home')) $('brand-home').href = './?lang=' + lang;
+  if ($('brand-home')) $('brand-home').href = './' + qs;
   if ($('iab-close')) $('iab-close').setAttribute('aria-label', t('dismissNotice'));
   $('settings')?.setAttribute('aria-label', lang === 'zh-Hant' ? '行程設定' : 'Trip settings');
   $('canvas')?.setAttribute('aria-label', lang === 'zh-Hant' ? '地球動畫預覽' : 'Animated globe preview');
@@ -943,7 +981,7 @@ document.querySelectorAll('[data-locale]').forEach(b => b.onclick = () => {
   applyLocale();
 });
 watchLocaleSync(() => lang, next => {
-  if (exporting) return;
+  if (exporting) { pendingExternalLang = next; return false; }
   lang = next;
   if ($('vlang').value === 'auto') invalidateExport();
   applyLocale();
@@ -951,6 +989,7 @@ watchLocaleSync(() => lang, next => {
 $('title').oninput = () => { markEdited(); syncControls(false); };
 for (const id of ['pace', 'quality', 'vlang', 'theme', 'unit']) $(id)?.addEventListener('change', () => {
   stopPlay();
+  if (id === 'theme') userChoseStyle = true;
   if (id === 'vlang' && ['2026 Recap', '2026 旅行回顧'].includes($('title').value)) {
     const vl = videoLang();
     $('title').value = vl === 'zh-Hant' ? zh.titleDefault : en.titleDefault;
@@ -965,22 +1004,26 @@ $('avatar-upload-btn')?.addEventListener('click', () => $('avatar-file')?.click(
 
 $('avatar-file').onchange = async e => {
   const f = e.target.files[0]; if (!f) return; e.target.value = '';
+  const gen = ++avatarGen;
   const u = URL.createObjectURL(f);
   try {
     const im = new Image(); im.src = u; await im.decode();
+    if (gen !== avatarGen || exporting) return;
     if (!im.naturalWidth || !im.naturalHeight) throw Error('zero');
     const c = document.createElement('canvas'); c.width = 192; c.height = 192;
     const sc = Math.max(192 / im.naturalWidth, 192 / im.naturalHeight);
     const iw = im.naturalWidth * sc, ih = im.naturalHeight * sc;
     c.getContext('2d').drawImage(im, (192 - iw) / 2, (192 - ih) / 2, iw, ih);
-    if (customAvatarUrl) URL.revokeObjectURL(customAvatarUrl);
     const tb = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
+    if (gen !== avatarGen || exporting) return;
+    if (customAvatarUrl) URL.revokeObjectURL(customAvatarUrl);
     customAvatarUrl = tb ? URL.createObjectURL(tb) : c.toDataURL('image/jpeg', 0.85);
     avatarImg = c; avatarMode = 'custom';
     updateAvatarUI(); markEdited(false); drawPreview();
-  } catch { $('avatar-hint').textContent = t('avatarErr'); } finally { URL.revokeObjectURL(u); }
+  } catch { if (gen === avatarGen) $('avatar-hint').textContent = t('avatarErr'); } finally { URL.revokeObjectURL(u); }
 };
 $('avatar-remove').onclick = () => {
+  avatarGen++;
   if (customAvatarUrl) { URL.revokeObjectURL(customAvatarUrl); customAvatarUrl = null; }
   avatarMode = 'none'; avatarImg = null; updateAvatarUI(); markEdited(); drawPreview();
 };
@@ -1074,6 +1117,23 @@ window.addEventListener('beforeunload', e => { if (exporting) { e.preventDefault
 
 const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 
+initTheme(th => {
+  const qs = '?lang=' + lang + (document.documentElement.dataset.theme ? '&theme=' + th : '');
+  $('creator-site').href = 'https://thechrisxc.com/?lang=' + lang + '&theme=' + th;
+  $('brand-by').href = 'https://thechrisxc.com/?lang=' + lang + '&theme=' + th;
+  $('mode-single').href = './' + qs;
+  $('mode-recap').href = 'recap.html' + qs;
+  $('mode-globe').href = 'globe.html' + qs;
+  if ($('brand-home')) $('brand-home').href = './' + qs;
+  if (ready && isSample && !exporting && !userChoseStyle && $('theme')) {
+    const targetStyle = th === 'light' ? 'linen' : 'obsidian';
+    if ($('theme').value !== targetStyle) {
+      $('theme').value = targetStyle;
+      invalidateExport();
+      syncControls();
+    }
+  }
+});
 applyLocale();
 initIabBanner();
 (async () => {
@@ -1107,14 +1167,3 @@ initIabBanner();
     loadFailed = true; syncControls();
   }
 })();
-initTheme(th => {
-  $('creator-site').href = 'https://thechrisxc.com/?lang=' + lang + '&theme=' + th;
-  $('brand-by').href = 'https://thechrisxc.com/?lang=' + lang + '&theme=' + th;
-  if (ready && isSample && !exporting && $('theme')) {
-    const targetStyle = th === 'light' ? 'linen' : 'obsidian';
-    if ($('theme').value !== targetStyle) {
-      $('theme').value = targetStyle;
-      syncControls();
-    }
-  }
-});

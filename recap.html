@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#151411" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Turn one trip or a full year of flights into one transparent 9:16 PNG sticker. Free, no sign-up, made on your device.">
 <title>CCESTA · Flight Recap</title>
-<script>(()=>{try{const sp=new URLSearchParams(location.search),tq=sp.get('theme');if(tq==='light'||tq==='dark'){document.documentElement.dataset.theme=tq;try{localStorage.setItem('ccesta-theme',tq)}catch{}}else{const th=localStorage.getItem('ccesta-theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}const q=sp.get('lang'),k='ccesta-language';let L=q==='en'?'en':['zh','zh-TW','zh-Hant'].includes(q)?'zh-Hant':'';if(L){try{localStorage.setItem(k,L)}catch{}}else{try{const s=localStorage.getItem(k);if(s==='en'||s==='zh-Hant')L=s}catch{}}if(!L){const a=navigator.languages?.length?navigator.languages:[navigator.language||''];L=a.some(x=>/^zh\b/i.test(x)&&!/hans|cn|sg/i.test(x))?'zh-Hant':'en'}document.documentElement.lang=L;if(L==='zh-Hant'){document.title='CCESTA · 航班回顧';document.documentElement.classList.add('i18n-pending');setTimeout(()=>document.documentElement.classList.remove('i18n-pending'),800)}}catch{}})();</script>
+<script>(()=>{try{const sp=new URLSearchParams(location.search),tq=sp.get('theme');if(tq==='light'||tq==='dark'){document.documentElement.dataset.theme=tq;try{localStorage.setItem('ccesta-theme',tq)}catch{}}else{const th=localStorage.getItem('ccesta-theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}const q=sp.get('lang'),k='ccesta-language';let L=q==='en'?'en':['zh','zh-TW','zh-Hant'].includes(q)?'zh-Hant':'';if(L){try{localStorage.setItem(k,L)}catch{}}else{try{const s=localStorage.getItem(k);if(s==='en'||s==='zh-Hant')L=s}catch{}}if(!L){const a=navigator.languages?.length?navigator.languages:[navigator.language||''];L='en';for(const x of a){if(/^en\b/i.test(x)){L='en';break}if(/^zh\b/i.test(x)){L=/hans|cn|sg/i.test(x)?'en':'zh-Hant';break}}}document.documentElement.lang=L;if(L==='zh-Hant'){document.title='CCESTA · 航班回顧';document.documentElement.classList.add('i18n-pending');setTimeout(()=>document.documentElement.classList.remove('i18n-pending'),800)}}catch{}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&display=swap" media="print" onload="this.media='all'">
@@ -20,11 +20,11 @@
 <link rel="preload" href="ccesta-regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="ccesta-bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="airports.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="locale.mjs?v=9">
+<link rel="modulepreload" href="locale.mjs?v=10">
 <link rel="modulepreload" href="route.mjs?v=3">
 <link rel="modulepreload" href="track.mjs?v=4">
-<link rel="stylesheet" href="style.css?v=11">
-<script type="module" src="recap.mjs?v=11"></script>
+<link rel="stylesheet" href="style.css?v=12">
+<script type="module" src="recap.mjs?v=12"></script>
 <script defer src="analytics.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CCESTA">
