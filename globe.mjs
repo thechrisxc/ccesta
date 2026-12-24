@@ -1,7 +1,7 @@
-import { detectLocale, saveLocale, searchAirports, initIabBanner } from './locale.mjs?v=7';
+import { detectLocale, saveLocale, initTheme, getActiveTheme, searchAirports, initIabBanner, clearI18nPending, syncUrlLang, watchLocaleSync } from './locale.mjs?v=9';
 import { readTrack, distance } from './track.mjs?v=4';
-import { EXTRA_CITIES, shortCity, placeDisplayCode, loadTransportSprites } from './globe-data.mjs?v=4';
-import { LW, LH, decodeWorld, greatCircleKm, buildTimeline, renderGlobeFrame } from './globe-renderer.mjs?v=5';
+import { EXTRA_CITIES, shortCity, placeDisplayCode, loadTransportSprites } from './globe-data.mjs?v=5';
+import { LW, LH, decodeWorld, greatCircleKm, buildTimeline, renderGlobeFrame } from './globe-renderer.mjs?v=6';
 
 const en = {
   pageTitle: 'CCESTA · Globe Travel Video',
@@ -910,8 +910,14 @@ function applyLocale() {
   $('mode-recap').href = 'recap.html?lang=' + lang;
   $('mode-globe').href = 'globe.html?lang=' + lang;
   $('mode-single').parentElement.setAttribute('aria-label', t('group'));
-  $('creator-site').href = 'https://thechrisxc.com/?lang=' + lang;
-  $('brand-by').href = 'https://thechrisxc.com/?lang=' + lang;
+  const th = getActiveTheme();
+  $('creator-site').href = 'https://thechrisxc.com/?lang=' + lang + '&theme=' + th;
+  $('brand-by').href = 'https://thechrisxc.com/?lang=' + lang + '&theme=' + th;
+  if ($('theme-toggle')) {
+    const tl = lang === 'zh-Hant' ? '切換淺色或深色模式' : 'Toggle light or dark mode';
+    $('theme-toggle').setAttribute('aria-label', tl);
+    $('theme-toggle').title = tl;
+  }
   if ($('brand-home')) $('brand-home').href = './?lang=' + lang;
   if ($('iab-close')) $('iab-close').setAttribute('aria-label', t('dismissNotice'));
   $('settings')?.setAttribute('aria-label', lang === 'zh-Hant' ? '行程設定' : 'Trip settings');
@@ -925,6 +931,7 @@ function applyLocale() {
   setBanner(bannerKey);
   if (statusState.key) setStatus(statusState.key, statusState.tone, ...statusState.args);
   mount();
+  clearI18nPending();
 }
 
 // Events
@@ -932,7 +939,13 @@ document.querySelectorAll('[data-locale]').forEach(b => b.onclick = () => {
   if (b.dataset.locale === lang || exporting) return;
   lang = b.dataset.locale; saveLocale(lang);
   if ($('vlang').value === 'auto') invalidateExport();
-  const u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(null, '', u);
+  syncUrlLang(lang);
+  applyLocale();
+});
+watchLocaleSync(() => lang, next => {
+  if (exporting) return;
+  lang = next;
+  if ($('vlang').value === 'auto') invalidateExport();
   applyLocale();
 });
 $('title').oninput = () => { markEdited(); syncControls(false); };
@@ -1085,9 +1098,23 @@ initIabBanner();
     if (avatarMode === 'sample') avatarImg = av;
     ready = true;
     updateAvatarUI();
-    if (!tryRestoreDraft()) loadSample();
+    if (!tryRestoreDraft()) {
+      if ($('theme')) $('theme').value = getActiveTheme() === 'light' ? 'linen' : 'obsidian';
+      loadSample();
+    }
   } catch (e) {
     console.error('CCESTA globe init error:', e);
     loadFailed = true; syncControls();
   }
 })();
+initTheme(th => {
+  $('creator-site').href = 'https://thechrisxc.com/?lang=' + lang + '&theme=' + th;
+  $('brand-by').href = 'https://thechrisxc.com/?lang=' + lang + '&theme=' + th;
+  if (ready && isSample && !exporting && $('theme')) {
+    const targetStyle = th === 'light' ? 'linen' : 'obsidian';
+    if ($('theme').value !== targetStyle) {
+      $('theme').value = targetStyle;
+      syncControls();
+    }
+  }
+});

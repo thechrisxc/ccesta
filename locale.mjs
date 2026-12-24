@@ -53,7 +53,7 @@ const zh={
  'Without an imported flight track, the line and distance are airport-to-airport estimates.':'沒匯入航跡時，路線和距離都按兩座機場估算。',
  'Airport data: OurAirports':'機場資料：OurAirports',
  'More tutorials, free travel guides, and photography tips.':'我的其他教學、免費旅遊指南和拍照技巧都在這裡。',
- 'Visit my website':'逛逛我的網站','Language':'語言',
+ 'Visit my website':'逛逛我的網站','Language':'語言','Toggle light or dark mode':'切換淺色或深色模式',
  'Choose two airports':'先選出發和抵達機場','Distance':'飛行距離','Avg. speed':'平均速度',
  'Could not load the tool. Reload to try again.':'載入失敗，重新整理試試看。',
  'Loading airport lookup…':'正在載入機場…','Search by airport, city or IATA code.':'輸入城市、機場名稱或代碼來找。',
@@ -89,7 +89,7 @@ export const aliases={
  // Korea
  ICN:'首爾仁川 仁川機場',GMP:'首爾金浦 金浦機場',PUS:'釜山金海',CJU:'濟州島 濟州',TAE:'大邱',CJJ:'清州',
  // Southeast Asia
- BKK:'曼谷蘇凡納布',DMK:'曼谷廊曼',CNX:'清邁',HKT:'普吉島 普吉',USM:'蘇梅島',KBV:'喀比',
+ BKK:'曼谷蘇凡納布',DMK:'曼谷廊曼',CNX:'清邁',HKT:'普吉島 普吉',USM:'蘇美島',KBV:'喀比',
  SIN:'新加坡樟宜 樟宜',KUL:'吉隆坡',PEN:'檳城',BKI:'亞庇 沙巴',LGK:'蘭卡威',
  SGN:'胡志明市',HAN:'河內',DAD:'峴港',PQC:'富國島',CXR:'芽莊',
  MNL:'馬尼拉',CEB:'宿霧',MPH:'長灘島 卡蒂克蘭',CRK:'克拉克',
@@ -164,19 +164,88 @@ export function initIabBanner(){
 }
 
 const STORAGE_KEY='ccesta-language';
-export function detectLocale(){
- const q=new URLSearchParams(location.search).get('lang');
- if(q==='en'||q==='zh-Hant')return q;
- if(q==='zh'||q==='zh-TW')return 'zh-Hant';
+const THEME_KEY='ccesta-theme';
+export function readSavedTheme(){
+ try{
+  const saved=localStorage.getItem(THEME_KEY);
+  if(saved==='light'||saved==='dark')return saved;
+ }catch{}
+ return '';
+}
+export function saveTheme(val){
+ try{localStorage.setItem(THEME_KEY,val==='light'?'light':'dark')}catch{}
+}
+export function getActiveTheme(){
+ const cur=document.documentElement.dataset.theme;
+ if(cur==='light'||cur==='dark')return cur;
+ return window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light';
+}
+export function initTheme(onChange){
+ const btn=document.getElementById('theme-toggle');
+ const darkPref=window.matchMedia?.('(prefers-color-scheme: dark)');
+ const apply=val=>{
+  if(val==='light'||val==='dark')document.documentElement.dataset.theme=val;
+  const active=getActiveTheme();
+  btn?.setAttribute('aria-pressed',String(active==='dark'));
+  onChange?.(active);
+ };
+ const tq=new URLSearchParams(location.search).get('theme');
+ if(tq==='light'||tq==='dark'){saveTheme(tq);apply(tq)}
+ else{apply(readSavedTheme())}
+ btn?.addEventListener('click',()=>{
+  const next=getActiveTheme()==='dark'?'light':'dark';
+  saveTheme(next);
+  apply(next);
+ });
+ darkPref?.addEventListener?.('change',()=>{if(!readSavedTheme())apply('')});
+ const sync=()=>{
+  const saved=readSavedTheme();
+  if(saved&&saved!==document.documentElement.dataset.theme)apply(saved);
+ };
+ window.addEventListener('pageshow',sync);
+ window.addEventListener('storage',e=>{if(e.key===THEME_KEY)sync()});
+}
+export function readSavedLocale(){
  try{
   const saved=localStorage.getItem(STORAGE_KEY);
   if(saved==='en'||saved==='zh-Hant')return saved;
  }catch{}
- const langs=navigator.languages?.length?navigator.languages:[navigator.language||''];
- return langs.some(l=>/^zh\b/i.test(l)&&!/hans|cn|sg/i.test(l))?'zh-Hant':'en';
+ return '';
 }
 export function saveLocale(val){
  try{localStorage.setItem(STORAGE_KEY,val==='zh-Hant'?'zh-Hant':'en')}catch{}
+}
+export function detectLocale(){
+ const q=new URLSearchParams(location.search).get('lang');
+ if(q==='en'){saveLocale('en');return 'en'}
+ if(q==='zh-Hant'||q==='zh'||q==='zh-TW'){saveLocale('zh-Hant');return 'zh-Hant'}
+ const saved=readSavedLocale();
+ if(saved)return saved;
+ const langs=navigator.languages?.length?navigator.languages:[navigator.language||''];
+ return langs.some(l=>/^zh\b/i.test(l)&&!/hans|cn|sg/i.test(l))?'zh-Hant':'en';
+}
+export function clearI18nPending(){
+ document.documentElement.classList.remove('i18n-pending');
+}
+export function syncUrlLang(val){
+ try{
+  const u=new URL(location.href);
+  if(u.searchParams.get('lang')!==val){
+   u.searchParams.set('lang',val);
+   history.replaceState(null,'',u);
+  }
+ }catch{}
+}
+export function watchLocaleSync(getLang,onSync){
+ const sync=()=>{
+  const saved=readSavedLocale();
+  if(saved&&saved!==getLang()){
+   onSync(saved);
+   syncUrlLang(saved);
+  }
+ };
+ window.addEventListener('pageshow',sync);
+ window.addEventListener('storage',e=>{if(e.key===STORAGE_KEY)sync()});
 }
 
 let lang='en';
@@ -247,10 +316,12 @@ export function initLocale(onChange){
   for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.locale===lang));
   if(fromClick){
    saveLocale(lang);
-   const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u);
+   syncUrlLang(lang);
   }
   onChange();
+  clearI18nPending();
  };
  for(const b of buttons)b.addEventListener('click',()=>set(b.dataset.locale,true));
  set(detectLocale());
+ watchLocaleSync(()=>lang,next=>set(next,false));
 }

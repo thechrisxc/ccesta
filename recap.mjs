@@ -1,4 +1,4 @@
-import {cityFor,detectLocale,saveLocale,searchAirports,initIabBanner} from './locale.mjs?v=7';
+import {cityFor,detectLocale,saveLocale,initTheme,getActiveTheme,searchAirports,initIabBanner,clearI18nPending,syncUrlLang,watchLocaleSync} from './locale.mjs?v=9';
 import {route,clock} from './route.mjs?v=3';
 import {readTrack,distance,convertTrack} from './track.mjs?v=4';
 
@@ -537,18 +537,26 @@ function applyLocale(){
  $('settings').setAttribute('aria-label',t('recap'));
  document.querySelector('.preview-buttons')?.setAttribute('aria-label',lang==='zh-Hant'?'預覽背景':'Preview background');
  if($('iab-close'))$('iab-close').setAttribute('aria-label',t('dismissNotice'));
- $('creator-site').href='https://thechrisxc.com/?lang='+lang;
- $('brand-by').href='https://thechrisxc.com/?lang='+lang;
+ const th=getActiveTheme();
+ $('creator-site').href='https://thechrisxc.com/?lang='+lang+'&theme='+th;
+ $('brand-by').href='https://thechrisxc.com/?lang='+lang+'&theme='+th;
+ if($('theme-toggle')){const tl=lang==='zh-Hant'?'切換淺色或深色模式':'Toggle light or dark mode';$('theme-toggle').setAttribute('aria-label',tl);$('theme-toggle').title=tl}
  if($('brand-home'))$('brand-home').href='./?lang='+lang;
  setBanner(draftBanner);
  mount();
+ clearI18nPending();
 }
+initTheme(th=>{
+ $('creator-site').href='https://thechrisxc.com/?lang='+lang+'&theme='+th;
+ $('brand-by').href='https://thechrisxc.com/?lang='+lang+'&theme='+th;
+});
 for(const b of localeButtons)b.onclick=()=>{
  if(b.dataset.locale===lang)return;
  lang=b.dataset.locale;saveLocale(lang);
- const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u);
+ syncUrlLang(lang);
  applyLocale();
 };
+watchLocaleSync(()=>lang,next=>{lang=next;applyLocale()});
 
 $('add').onclick=()=>{
  markEdited();

@@ -3,25 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#151411">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf7f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151411" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex">
 <title>Page not found · CCESTA</title>
+<script>(()=>{try{const tq=new URLSearchParams(location.search).get('theme');if(tq==='light'||tq==='dark'){document.documentElement.dataset.theme=tq;try{localStorage.setItem('ccesta-theme',tq)}catch{}}else{const th=localStorage.getItem('ccesta-theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}}catch{}})();</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/favicon-v2.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script defer src="/analytics.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#151411;--panel:#201d18;--edge:#42382b;--cream:#fcf3e5;--muted:#c8bba8;--gold:#EFD5A0}
+:root{color-scheme:light dark;--bg:#faf7f1;--glow:radial-gradient(ellipse at 82% 4%,rgba(239,213,160,.34),transparent 42%);--panel:#fffdf8;--edge:#e2dacb;--edge-strong:#c4b394;--cream:#22201f;--muted:#625b52;--gold:#84612d;--primary-bg:#22201f;--primary-ink:#fffdf8;--btn-bg:#f4efe6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#151411;--glow:radial-gradient(ellipse at 80% 5%,#302719,transparent 38%);--panel:#201d18;--edge:#42382b;--edge-strong:#695942;--cream:#fcf3e5;--muted:#c8bba8;--gold:#EFD5A0;--primary-bg:#EFD5A0;--primary-ink:#21180e;--btn-bg:#292319}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#151411;--glow:radial-gradient(ellipse at 80% 5%,#302719,transparent 38%);--panel:#201d18;--edge:#42382b;--edge-strong:#695942;--cream:#fcf3e5;--muted:#c8bba8;--gold:#EFD5A0;--primary-bg:#EFD5A0;--primary-ink:#21180e;--btn-bg:#292319}
 *{box-sizing:border-box}
-body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 80% 5%,#302719,transparent 38%),var(--bg);color:var(--cream);font:16px/1.55 system-ui,-apple-system,"Noto Sans TC",sans-serif;-webkit-tap-highlight-color:rgba(239,213,160,.16)}
-main{max-width:480px;width:100%;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:20px;padding:32px 22px}
+html{background:var(--bg)}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));background:var(--glow),var(--bg);color:var(--cream);font:16px/1.55 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:480px;width:100%;text-align:center;background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:32px 22px}
 .eyebrow{margin:0 0 10px;font-size:.8rem;letter-spacing:.14em;color:var(--gold);font-weight:650}
-h1{margin:0;font:normal clamp(1.7rem,6vw,2rem)/1.15 Georgia,"Noto Serif TC",serif}
+h1{margin:0;font:normal clamp(1.7rem,6vw,2rem)/1.15 Georgia,"Noto Serif TC","PingFang TC",serif}
 p{margin:12px 0 0;color:var(--muted)}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
 a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 16px;border-radius:10px;text-decoration:none;font-weight:650;touch-action:manipulation}
-.primary{background:var(--gold);color:#21180e}
-.secondary{border:1px solid #695942;color:var(--cream);background:#292319}
+.primary{background:var(--primary-bg);color:var(--primary-ink)}
+.secondary{border:1px solid var(--edge-strong);color:var(--cream);background:var(--btn-bg)}
 a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media(max-width:420px){.actions{display:grid;grid-template-columns:1fr}}
 </style>
@@ -32,17 +38,17 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   <h1 id="h">Page not found</h1>
   <p id="p">That route doesn’t exist. Head back to make a travel sticker or globe video.</p>
   <div class="actions">
-    <a class="primary" id="a1" href="/?lang=en">Single flight</a>
-    <a class="secondary" id="a2" href="/recap.html?lang=en">Flight recap</a>
-    <a class="secondary" id="a3" href="/globe.html?lang=en">Globe video</a>
+    <a class="primary" id="a1" href="/">Single flight</a>
+    <a class="secondary" id="a2" href="/recap.html">Flight recap</a>
+    <a class="secondary" id="a3" href="/globe.html">Globe video</a>
   </div>
 </main>
 <script>
 try{
-  const q=new URLSearchParams(location.search).get('lang');
-  let stored='';
-  try{stored=localStorage.getItem('ccesta-language')||''}catch{}
-  const s=q==='en'?'en':['zh','zh-TW','zh-Hant'].includes(q)?'zh-Hant':stored;
+  const q=new URLSearchParams(location.search).get('lang'),k='ccesta-language';
+  let s=q==='en'?'en':['zh','zh-TW','zh-Hant'].includes(q)?'zh-Hant':'';
+  if(s){try{localStorage.setItem(k,s)}catch{}}
+  else{try{s=localStorage.getItem(k)||''}catch{}}
   const langs=navigator.languages?.length?navigator.languages:[navigator.language||''];
   const isZh=s==='zh-Hant'||(!s&&langs.some(l=>/^zh\b/i.test(l)&&!/hans|cn|sg/i.test(l)));
   const linkLang=isZh?'zh-Hant':'en';

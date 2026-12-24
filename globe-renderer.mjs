@@ -4,7 +4,7 @@
 // for ALL ground/sea/air vehicles, IG Reels / 4:5 Feed Golden Safe Zone (y=336–1370), km/mi support,
 // arrival pulse rings, and guaranteed zero-overlap moving avatar + rotation-aware city labels.
 
-import { regionName, shortCity } from './globe-data.mjs?v=4';
+import { regionName, shortCity } from './globe-data.mjs?v=5';
 
 export const LW = 1080;
 export const LH = 1920;

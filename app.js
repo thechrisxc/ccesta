@@ -1,4 +1,4 @@
-import {city,initLocale,t,isZh,searchAirports,initIabBanner} from './locale.mjs?v=7';
+import {city,initLocale,initTheme,getActiveTheme,t,isZh,searchAirports,initIabBanner} from './locale.mjs?v=9';
 import {route,clock} from './route.mjs?v=3';
 import {readTrack,convertTrack,distance} from './track.mjs?v=4';
 
@@ -351,7 +351,6 @@ for(const dlg of document.querySelectorAll('dialog')){
   loadOsaka('basic');
  }catch{assetError=true;update()}
 })();
-update();
 initIabBanner();
 
 initLocale(()=>{
@@ -370,9 +369,19 @@ initLocale(()=>{
   if(globeMode){globeMode.textContent=isZh()?'地球影片':'Globe video';globeMode.href='globe.html?lang='+l}
   currentMode.parentElement.setAttribute('aria-label',isZh()?'旅行工具':'Travel tools');
  }
- $('creator-site').href='https://thechrisxc.com/?lang='+l;
- $('brand-by').href='https://thechrisxc.com/?lang='+l;
+ const syncExternalLinks=()=>{
+  const l=isZh()?'zh-Hant':'en',th=getActiveTheme();
+  $('creator-site').href='https://thechrisxc.com/?lang='+l+'&theme='+th;
+  $('brand-by').href='https://thechrisxc.com/?lang='+l+'&theme='+th;
+  if($('theme-toggle'))$('theme-toggle').title=t('Toggle light or dark mode');
+ };
+ syncExternalLinks();
  if($('brand-home'))$('brand-home').href='./?lang='+l;
  trackStatus(...notice);showExample(exampleShown);setRouteNews(routeNewsKey);
  update(true);
+});
+initTheme(()=>{
+ const l=isZh()?'zh-Hant':'en',th=getActiveTheme();
+ $('creator-site').href='https://thechrisxc.com/?lang='+l+'&theme='+th;
+ $('brand-by').href='https://thechrisxc.com/?lang='+l+'&theme='+th;
 });
