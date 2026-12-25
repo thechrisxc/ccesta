@@ -4,36 +4,46 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#faf7f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151411" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#12110e" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Turn your flights, buses, trains and road trips into an animated 9:16 globe travel recap video in Obsidian Gold or Editorial Linen. Free, no sign-up, made on your device.">
 <title>CCESTA · Globe Travel Video</title>
-<script>(()=>{try{const sp=new URLSearchParams(location.search),tq=sp.get('theme');if(tq==='light'||tq==='dark'){document.documentElement.dataset.theme=tq;try{localStorage.setItem('ccesta-theme',tq)}catch{}}else{const th=localStorage.getItem('ccesta-theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}const q=sp.get('lang'),k='ccesta-language';let L=q==='en'?'en':['zh','zh-TW','zh-Hant'].includes(q)?'zh-Hant':'';if(L){try{localStorage.setItem(k,L)}catch{}}else{try{const s=localStorage.getItem(k);if(s==='en'||s==='zh-Hant')L=s}catch{}}if(!L){const a=navigator.languages?.length?navigator.languages:[navigator.language||''];L='en';for(const x of a){if(/^en\b/i.test(x)){L='en';break}if(/^zh\b/i.test(x)){L=/hans|cn|sg/i.test(x)?'en':'zh-Hant';break}}}document.documentElement.lang=L;if(L==='zh-Hant'){document.title='CCESTA · 地球旅行影片';document.documentElement.classList.add('i18n-pending');setTimeout(()=>document.documentElement.classList.remove('i18n-pending'),800)}}catch{}})();</script>
+<script>(()=>{try{const sp=new URLSearchParams(location.search),bf=(()=>{try{const n=performance.getEntriesByType?.('navigation')?.[0];return n?n.type==='back_forward':performance.navigation?.type===2}catch{return false}})();let st='',sl='';try{st=localStorage.getItem('ccesta-theme')||''}catch{}try{sl=localStorage.getItem('ccesta-language')||''}catch{}const tq=sp.get('theme');let th=bf&&(st==='light'||st==='dark')?st:(tq==='light'||tq==='dark'?tq:(st==='light'||st==='dark'?st:''));if(th){document.documentElement.dataset.theme=th;if(!bf&&(tq==='light'||tq==='dark'))try{localStorage.setItem('ccesta-theme',th)}catch{}}const q=sp.get('lang');let L=bf&&(sl==='en'||sl==='zh-Hant')?sl:(q==='en'?'en':['zh','zh-TW','zh-Hant'].includes(q)?'zh-Hant':(sl==='en'||sl==='zh-Hant'?sl:''));if(L&&!bf&&q)try{localStorage.setItem('ccesta-language',L)}catch{}if(!L){const a=navigator.languages?.length?navigator.languages:[navigator.language||''];L='en';for(const x of a){if(/^en\b/i.test(x)){L='en';break}if(/^zh\b/i.test(x)){L=/hans|cn|sg/i.test(x)?'en':'zh-Hant';break}}}document.documentElement.lang=L;if(L==='zh-Hant'){document.title='CCESTA · 地球旅行影片';document.documentElement.classList.add('i18n-pending');setTimeout(()=>document.documentElement.classList.remove('i18n-pending'),2000)}}catch{}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&display=swap"></noscript>
 <link rel="canonical" href="https://ccesta.thechrisxc.com/globe.html">
+<link rel="alternate" hreflang="en" href="https://ccesta.thechrisxc.com/globe.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://ccesta.thechrisxc.com/globe.html?lang=zh-Hant">
+<link rel="alternate" hreflang="x-default" href="https://ccesta.thechrisxc.com/globe.html">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="favicon-v2.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="libre-baskerville.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lato.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lato-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="airports.json" as="fetch" crossorigin>
 <link rel="preload" href="world.json" as="fetch" crossorigin>
 <link rel="preload" href="flags.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="locale.mjs?v=10">
-<link rel="modulepreload" href="track.mjs?v=4">
-<link rel="modulepreload" href="globe-data.mjs?v=5">
-<link rel="modulepreload" href="globe-renderer.mjs?v=7">
-<link rel="stylesheet" href="style.css?v=12">
-<script type="module" src="globe.mjs?v=12"></script>
+<link rel="modulepreload" href="locale.mjs?v=18">
+<link rel="modulepreload" href="track.mjs?v=6">
+<link rel="modulepreload" href="globe-data.mjs?v=12">
+<link rel="modulepreload" href="globe-renderer.mjs?v=15">
+<link rel="stylesheet" href="style.css?v=21">
+<script type="module" src="globe.mjs?v=23"></script>
 <script defer src="analytics.js"></script>
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="zh_TW">
 <meta property="og:site_name" content="CCESTA">
 <meta property="og:url" content="https://ccesta.thechrisxc.com/globe.html">
 <meta property="og:title" content="CCESTA · Globe Travel Video">
 <meta property="og:description" content="Make an animated 9:16 globe travel recap video in Obsidian Gold or Editorial Linen. Free, no sign-up.">
 <meta property="og:image" content="https://ccesta.thechrisxc.com/share-globe-video.jpg?v=2">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="CCESTA animated globe travel recap video maker in Obsidian Gold and Editorial Linen styles.">
@@ -42,28 +52,31 @@
 <meta name="twitter:description" content="Make an animated 9:16 globe travel recap video in Obsidian Gold or Editorial Linen. Free, no sign-up.">
 <meta name="twitter:image" content="https://ccesta.thechrisxc.com/share-globe-video.jpg?v=2">
 <meta name="twitter:image:alt" content="CCESTA animated globe travel recap video maker in Obsidian Gold and Editorial Linen styles.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"CCESTA · Globe Travel Video","url":"https://ccesta.thechrisxc.com/globe.html","applicationCategory":"MultimediaApplication","operatingSystem":"Any","inLanguage":["en-GB","zh-Hant"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
 <style>
 @font-face{font-family:Inter;src:url("inter-latin.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Inter;src:url("inter-latin-ext.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-.globe-select{width:100%;min-width:0;border:1px solid var(--input-edge);border-radius:10px;background:var(--input-bg);color:var(--cream);padding:9px 11px;font:inherit;font-size:1rem;min-height:44px}
+.globe-select{width:100%;min-width:0;border:1px solid var(--input-edge);border-radius:var(--radius-ctrl);background:var(--input-bg);color:var(--cream);padding:9px 11px;font:inherit;font-size:1rem;min-height:44px}
 .globe-select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .globe-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;align-items:end}
 .globe-opts-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;align-items:end}
 .safe-toggle{display:flex;align-items:flex-start;gap:10px;min-height:44px;margin-top:6px;padding:4px 0;font-size:.86rem;color:var(--muted);cursor:pointer;user-select:none}
 .safe-toggle input{width:22px;height:22px;accent-color:var(--gold);margin:1px 0 0;cursor:pointer;flex:none}
-.avatar-row{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--panel-sub);flex-wrap:wrap}
+.avatar-row{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border:1px solid var(--edge);border-radius:var(--radius-panel);background:var(--panel-sub);flex-wrap:wrap}
 .avatar-thumb{width:46px;height:46px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);background:var(--bg);flex:none;display:block}
 .avatar-empty{width:46px;height:46px;border-radius:50%;border:1.5px dashed var(--edge-strong);background:var(--bg);flex:none;display:grid;place-items:center;color:var(--muted);font-size:.75rem}
 .avatar-info{flex:1;min-width:140px}
 .avatar-info strong{display:block;font-size:.9rem;color:var(--cream)}
 .avatar-info small{display:block;font-size:.8rem;color:var(--muted)}
 .avatar-btns{display:flex;gap:8px;flex-wrap:wrap}
-.avatar-btns button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 14px;font-size:.88rem;border-radius:10px;border:1px solid var(--edge-strong);background:var(--btn-bg);color:var(--cream);cursor:pointer;margin:0;font-weight:500}
+.avatar-btns button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 14px;font-size:.88rem;border-radius:var(--radius-ctrl);border:1px solid var(--edge-strong);background:var(--btn-bg);color:var(--cream);cursor:pointer;margin:0;font-weight:500}
 .avatar-btns button:hover:not(:disabled){background:var(--btn-hover)}
 .leg-meta-row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px;margin-top:10px;align-items:end}
 .leg-meta-row label{font-size:.84rem;color:var(--muted);font-weight:500;margin-bottom:4px}
 .leg-meta-row input,.leg-meta-row select{min-height:44px;font-size:1rem;padding:8px 10px}
-.globe-stage{width:min(100%,270px);margin:auto;aspect-ratio:9/16;border-radius:13px;overflow:hidden;background:var(--panel-sub);border:1px solid var(--stage-edge);cursor:pointer}
+.globe-stage{width:min(100%,270px);margin:auto;aspect-ratio:9/16;border-radius:var(--radius-panel);overflow:hidden;background:var(--panel-sub);border:1px solid var(--stage-edge);cursor:pointer}
 .globe-stage canvas{display:block;width:100%;height:100%}
 .globe-seek{
   display:block;width:100%;margin:6px 0 0;min-height:44px;cursor:pointer;
@@ -87,10 +100,10 @@
 .btn-cancel{width:100%;min-height:44px;color:var(--danger);border-color:var(--danger-edge)}
 .leg-km-row{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:8px}
 .leg-km-row input{min-height:44px;font-size:1rem}
-.finished-video{display:block;width:min(100%,210px);aspect-ratio:9/16;border-radius:11px;background:var(--panel-sub);border:1px solid var(--edge);margin:0 auto 6px;object-fit:contain}
-@media(max-width:920px),(max-height:520px){.globe-stage{width:min(100%,206px)}}
+.finished-video{display:block;width:min(100%,210px);aspect-ratio:9/16;border-radius:var(--radius-panel);background:var(--panel-sub);border:1px solid var(--edge);margin:0 auto 6px;object-fit:contain}
+@media(max-width:920px),(max-height:520px){.globe-stage{width:min(100%,216px)}}
 @media(min-width:600px) and (max-width:920px) and (min-height:521px){.globe-stage{width:min(100%,250px)}}
-@media(min-width:921px) and (max-height:980px){.side-col{top:10px;gap:10px}.preview,.export{padding:14px 18px}.globe-stage{width:min(100%,214px,calc((100dvh - 300px)*9/16))}}
+@media(min-width:921px) and (max-height:980px){.side-col{top:10px;gap:10px}.preview,.export{padding:14px 18px}.globe-stage{width:min(100%,214px,calc((100vh - 300px)*9/16));width:min(100%,214px,calc((100dvh - 300px)*9/16))}}
 @media(min-width:921px) and (max-height:780px){.side-col{position:static}}
 @media(max-width:420px){.globe-stage{width:min(100%,194px)}}
 @media(max-height:520px){.globe-stage{width:min(100%,176px)}}
@@ -254,13 +267,14 @@
           <button id="export-btn" class="btn-primary" type="button" data-key="exportVideo" disabled>Export video</button>
           <button id="cancel-btn" class="btn-cancel" type="button" data-key="cancel" hidden>Cancel export</button>
           <button id="card-btn" class="btn-secondary-full" type="button" data-key="saveCard" disabled>Save end-card PNG</button>
+          <button id="card-open-btn" class="btn-secondary-full" type="button" data-key="openCardPng" hidden>Open end-card PNG</button>
         </div>
         <div class="prog-wrap" id="prog-wrap" hidden>
           <progress id="prog" max="1" value="0" aria-label="Export progress"></progress>
           <span id="prog-pct" class="prog-pct">0%</span>
         </div>
         <p id="status" class="status-note" role="status" aria-live="polite"></p>
-        <p class="fine" data-key="exportNote">Silent MP4 (H.264) when supported, otherwise WebM · 720p is faster on phones. Nothing is uploaded.</p>
+        <p class="fine" data-key="exportNote">Silent MP4 (H.264) when supported, otherwise WebM · 720p is faster on phones. Your routes and photos stay on your device.</p>
       </section>
     </div>
   </div>

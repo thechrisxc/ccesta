@@ -17,10 +17,13 @@ export function readTrack(xml,geographic=false){
   const groups=named(doc,'trkseg');const type=groups.length?'trkpt':'rtept';
   lines=(groups.length?groups:named(doc,'rte')).map(g=>children(g,type).map(p=>[num(p.getAttribute('lat')),num(p.getAttribute('lon'))]));
  }else if(doc.documentElement.localName.toLowerCase()==='kml'){
-  lines=[
-   ...named(doc,'LineString').map(g=>(children(g,'coordinates')[0]?.textContent??'').trim().split(/\s+/).filter(Boolean).map(s=>tuple(s,','))),
-   ...named(doc,'Track').map(g=>children(g,'coord').map(c=>c.textContent.trim()).filter(Boolean).map(s=>tuple(s,/\s+/)))
-  ];
+  for(const el of Array.from(doc.getElementsByTagName('*'))){
+   if(el.localName==='LineString'){
+    lines.push((children(el,'coordinates')[0]?.textContent??'').trim().split(/\s+/).filter(Boolean).map(s=>tuple(s,',')));
+   }else if(el.localName==='Track'){
+    lines.push(children(el,'coord').map(c=>c.textContent.trim()).filter(Boolean).map(s=>tuple(s,/\s+/)));
+   }
+  }
  }else throw Error('Choose a GPX or KML file.');
  if(lines.flat().some(([lat,lon])=>!Number.isFinite(lat)||Math.abs(lat)>90||!Number.isFinite(lon)||Math.abs(lon)>180))throw Error('The file contains invalid coordinates.');
  return convertTrack(lines,geographic);
@@ -38,7 +41,8 @@ export function convertTrack(lines,geographic=false){
   return [lon,-lat];
  }));
  if(km===0)throw Error('This track contains no movement.');
- if(geographic)return {km,count,start:lines[0][0],end:lines.at(-1).at(-1),segments:raw};
+ const lastSeg=lines[lines.length-1],endPt=lastSeg[lastSeg.length-1];
+ if(geographic)return {km,count,start:lines[0][0],end:endPt,segments:raw};
  const scale=Math.min(650/Math.max(.001,x1-x0),230/Math.max(.001,y1-y0));
- return {km,count,start:lines[0][0],end:lines.at(-1).at(-1),segments:raw.map(l=>l.map(([x,y])=>[540+(x-(x0+x1)/2)*scale,1127+(y-(y0+y1)/2)*scale]))};
+ return {km,count,start:lines[0][0],end:endPt,segments:raw.map(l=>l.map(([x,y])=>[540+(x-(x0+x1)/2)*scale,1127+(y-(y0+y1)/2)*scale]))};
 }

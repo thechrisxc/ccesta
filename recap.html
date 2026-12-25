@@ -4,34 +4,44 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#faf7f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151411" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#12110e" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Turn one trip or a full year of flights into one transparent 9:16 PNG sticker. Free, no sign-up, made on your device.">
 <title>CCESTA · Flight Recap</title>
-<script>(()=>{try{const sp=new URLSearchParams(location.search),tq=sp.get('theme');if(tq==='light'||tq==='dark'){document.documentElement.dataset.theme=tq;try{localStorage.setItem('ccesta-theme',tq)}catch{}}else{const th=localStorage.getItem('ccesta-theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}const q=sp.get('lang'),k='ccesta-language';let L=q==='en'?'en':['zh','zh-TW','zh-Hant'].includes(q)?'zh-Hant':'';if(L){try{localStorage.setItem(k,L)}catch{}}else{try{const s=localStorage.getItem(k);if(s==='en'||s==='zh-Hant')L=s}catch{}}if(!L){const a=navigator.languages?.length?navigator.languages:[navigator.language||''];L='en';for(const x of a){if(/^en\b/i.test(x)){L='en';break}if(/^zh\b/i.test(x)){L=/hans|cn|sg/i.test(x)?'en':'zh-Hant';break}}}document.documentElement.lang=L;if(L==='zh-Hant'){document.title='CCESTA · 航班回顧';document.documentElement.classList.add('i18n-pending');setTimeout(()=>document.documentElement.classList.remove('i18n-pending'),800)}}catch{}})();</script>
+<script>(()=>{try{const sp=new URLSearchParams(location.search),bf=(()=>{try{const n=performance.getEntriesByType?.('navigation')?.[0];return n?n.type==='back_forward':performance.navigation?.type===2}catch{return false}})();let st='',sl='';try{st=localStorage.getItem('ccesta-theme')||''}catch{}try{sl=localStorage.getItem('ccesta-language')||''}catch{}const tq=sp.get('theme');let th=bf&&(st==='light'||st==='dark')?st:(tq==='light'||tq==='dark'?tq:(st==='light'||st==='dark'?st:''));if(th){document.documentElement.dataset.theme=th;if(!bf&&(tq==='light'||tq==='dark'))try{localStorage.setItem('ccesta-theme',th)}catch{}}const q=sp.get('lang');let L=bf&&(sl==='en'||sl==='zh-Hant')?sl:(q==='en'?'en':['zh','zh-TW','zh-Hant'].includes(q)?'zh-Hant':(sl==='en'||sl==='zh-Hant'?sl:''));if(L&&!bf&&q)try{localStorage.setItem('ccesta-language',L)}catch{}if(!L){const a=navigator.languages?.length?navigator.languages:[navigator.language||''];L='en';for(const x of a){if(/^en\b/i.test(x)){L='en';break}if(/^zh\b/i.test(x)){L=/hans|cn|sg/i.test(x)?'en':'zh-Hant';break}}}document.documentElement.lang=L;if(L==='zh-Hant'){document.title='CCESTA · 航班回顧';document.documentElement.classList.add('i18n-pending');setTimeout(()=>document.documentElement.classList.remove('i18n-pending'),2000)}}catch{}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600&display=swap"></noscript>
 <link rel="canonical" href="https://ccesta.thechrisxc.com/recap.html">
+<link rel="alternate" hreflang="en" href="https://ccesta.thechrisxc.com/recap.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://ccesta.thechrisxc.com/recap.html?lang=zh-Hant">
+<link rel="alternate" hreflang="x-default" href="https://ccesta.thechrisxc.com/recap.html">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="favicon-v2.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="libre-baskerville.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lato.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lato-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="ccesta-regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="ccesta-bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="airports.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="locale.mjs?v=10">
+<link rel="modulepreload" href="locale.mjs?v=18">
 <link rel="modulepreload" href="route.mjs?v=3">
-<link rel="modulepreload" href="track.mjs?v=4">
-<link rel="stylesheet" href="style.css?v=12">
-<script type="module" src="recap.mjs?v=12"></script>
+<link rel="modulepreload" href="track.mjs?v=6">
+<link rel="stylesheet" href="style.css?v=21">
+<script type="module" src="recap.mjs?v=23"></script>
 <script defer src="analytics.js"></script>
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="zh_TW">
 <meta property="og:site_name" content="CCESTA">
 <meta property="og:url" content="https://ccesta.thechrisxc.com/recap.html">
 <meta property="og:title" content="CCESTA · Flight Recap">
 <meta property="og:description" content="Make a transparent sticker from your own flights. Free, no sign-up.">
 <meta property="og:image" content="https://ccesta.thechrisxc.com/share-flight-recap-black.jpg?v=2">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="CCESTA Flight Route Stickers alongside Chris’s 2026 Flight Recap.">
@@ -39,6 +49,10 @@
 <meta name="twitter:title" content="CCESTA · Flight Recap">
 <meta name="twitter:description" content="Make a transparent sticker from your own flights. Free, no sign-up.">
 <meta name="twitter:image" content="https://ccesta.thechrisxc.com/share-flight-recap-black.jpg?v=2">
+<meta name="twitter:image:alt" content="CCESTA Flight Route Stickers alongside Chris’s 2026 Flight Recap.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"CCESTA · Flight Recap","url":"https://ccesta.thechrisxc.com/recap.html","applicationCategory":"MultimediaApplication","operatingSystem":"Any","inLanguage":["en-GB","zh-Hant"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
 </head>
 <body>
 <header class="shell">
@@ -86,7 +100,7 @@
         </div>
         <div>
           <label for="months" data-key="months">Months covered (optional)</label>
-          <input id="months" type="number" inputmode="numeric" min="1" max="120" step="1" placeholder="12">
+          <input id="months" type="number" inputmode="numeric" min="1" max="120" step="1" placeholder="e.g. 12">
         </div>
       </div>
       <p class="recap-hint" data-key="hint">Leave the title blank to hide it. Enter a month count to show your monthly average.</p>

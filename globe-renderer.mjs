@@ -4,7 +4,7 @@
 // for ALL ground/sea/air vehicles, IG Reels / 4:5 Feed Golden Safe Zone (y=336–1370), km/mi support,
 // arrival pulse rings, and guaranteed zero-overlap moving avatar + rotation-aware city labels.
 
-import { regionName, shortCity } from './globe-data.mjs?v=5';
+import { regionName, shortCity } from './globe-data.mjs?v=12';
 
 export const LW = 1080;
 export const LH = 1920;
@@ -57,7 +57,7 @@ function getDarkLogo(logo) {
   c.width = logo.naturalWidth; c.height = logo.naturalHeight;
   const lctx = c.getContext('2d');
   lctx.drawImage(logo, 0, 0);
-  lctx.globalCompositeOperation = 'source-in';
+  lctx.globalCompositeOperation = 'source-atop';
   const splitX = Math.round(c.width * 0.347);
   lctx.fillStyle = '#84612d';
   lctx.fillRect(0, 0, splitX, c.height);
@@ -673,17 +673,25 @@ function traceRoundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawFlag(ctx, flags, cc, x, y, w, h, alpha = 1) {
+function drawFlag(ctx, flags, cc, x, y, w, h, alpha = 1, isLight = false) {
   if (!flags?.img || !flags.index) return false;
   const idx = flags.index.get((cc || '').toUpperCase());
   if (idx === undefined) return false;
   const col = idx % flags.cols, row = Math.floor(idx / flags.cols);
+  const rad = Math.max(2, h * 0.13);
   ctx.save();
   ctx.globalAlpha *= alpha;
   ctx.beginPath();
-  traceRoundRect(ctx, x, y, w, h, Math.max(2, h * 0.13));
+  traceRoundRect(ctx, x, y, w, h, rad);
+  ctx.save();
   ctx.clip();
   ctx.drawImage(flags.img, col * flags.w, row * flags.h, flags.w, flags.h, x, y, w, h);
+  ctx.restore();
+  if (isLight) {
+    ctx.strokeStyle = 'rgba(34,32,31,0.16)';
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+  }
   ctx.restore();
   return true;
 }
@@ -767,8 +775,12 @@ function drawPlaceTagBox(ctx, flags, box, m, name, cc, alpha, size = 35, isLight
   const [x0, y0] = box;
   const midX = x0 + m.totalW / 2, midY = y0 + m.h / 2;
   ctx.save();
-  // Subtle contrast halo so city names pop crisply on any ocean or coastline
-  const halo = ctx.createRadialGradient(midX, midY, 8, midX, midY, Math.max(m.totalW * 0.62, 68));
+  // Smooth elliptical contrast halo (fades cleanly to alpha 0 at all four edges, zero rectangular band)
+  const rx = Math.max(m.totalW * 0.62, 68), ry = m.h * 0.5 + 22;
+  ctx.save();
+  ctx.translate(midX, midY);
+  ctx.scale(rx, ry);
+  const halo = ctx.createRadialGradient(0, 0, 0.12, 0, 0, 1);
   if (isLight) {
     halo.addColorStop(0, `rgba(250,246,238,${(0.72 * a).toFixed(3)})`);
     halo.addColorStop(1, 'rgba(250,246,238,0)');
@@ -777,9 +789,10 @@ function drawPlaceTagBox(ctx, flags, box, m, name, cc, alpha, size = 35, isLight
     halo.addColorStop(1, 'rgba(6,8,13,0)');
   }
   ctx.fillStyle = halo;
-  ctx.fillRect(x0 - 34, y0 - 20, m.totalW + 68, m.h + 40);
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
 
-  if (m.hasFlag) drawFlag(ctx, flags, cc, x0, midY - m.fh / 2, m.fw, m.fh, a);
+  if (m.hasFlag) drawFlag(ctx, flags, cc, x0, midY - m.fh / 2, m.fw, m.fh, a, isLight);
   ctx.globalAlpha = a;
   ctx.font = `700 ${size}px ${FONT_STACK}`;
   ctx.fillStyle = isLight ? '#22201f' : '#faf7f1';
@@ -1129,7 +1142,8 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(dispHeading, LW / 2, 1014, 900);
 
-      const shown = ccs.slice(0, 24);
+      const overflow = ccs.length > 24 ? ccs.length - 23 : 0;
+      const shown = overflow ? [...ccs.slice(0, 23), '+' + overflow] : ccs.slice(0, 24);
       const maxPerRow = shown.length <= 10 ? shown.length : Math.ceil(shown.length / 2);
       const rows = shown.length <= 10 ? [shown] : [shown.slice(0, maxPerRow), shown.slice(maxPerRow)];
       const fw = rows.length === 1
@@ -1143,7 +1157,22 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
         let fx = (LW - rw) / 2;
         const fy = baseY + ri * (fh + 10);
         for (const cc of row) {
-          drawFlag(ctx, flags, cc, fx, fy, fw, fh, 1);
+          if (cc.startsWith('+')) {
+            ctx.save();
+            ctx.fillStyle = isLight ? 'rgba(132,97,45,0.14)' : 'rgba(239,213,160,0.16)';
+            ctx.strokeStyle = isLight ? 'rgba(132,97,45,0.45)' : 'rgba(239,213,160,0.45)';
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            traceRoundRect(ctx, fx, fy, fw, fh, Math.max(3, fh * 0.14));
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = isLight ? '#6f5023' : '#EFD5A0';
+            ctx.font = `700 ${Math.max(14, Math.round(fh * 0.52))}px ${FONT_STACK}`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(cc, fx + fw / 2, fy + fh / 2 + 1, fw - 4);
+            ctx.restore();
+          } else {
+            drawFlag(ctx, flags, cc, fx, fy, fw, fh, 1, isLight);
+          }
           fx += fw + gap;
         }
       });
@@ -1165,7 +1194,7 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
       ctx.fillText(String(q3 >= 0.99 ? ccs.length : cNum), 320, divY + 72);
       ctx.fillStyle = mutedCol;
       ctx.font = `600 20px ${FONT_STACK}`;
-      ctx.fillText(vlang === 'zh-Hant' ? '國家／地區' : 'REGIONS', 320, divY + 134);
+      ctx.fillText(vlang === 'zh-Hant' ? '國家／地區' : (ccs.length === 1 ? 'REGION' : 'REGIONS'), 320, divY + 134);
 
       const dispTot = Math.round(convDist(totalKm, unit) * q3).toLocaleString('en');
       let ksz = 80;

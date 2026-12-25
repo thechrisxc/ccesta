@@ -1,6 +1,6 @@
-import {city,initLocale,initTheme,getActiveTheme,t,isZh,searchAirports,initIabBanner} from './locale.mjs?v=10';
+import {city,initLocale,initTheme,getActiveTheme,t,isZh,searchAirports,initIabBanner,isDlgOpen,openDlg,closeDlg,wireDialogs,STORAGE_OK} from './locale.mjs?v=18';
 import {route,clock} from './route.mjs?v=3';
-import {readTrack,convertTrack,distance} from './track.mjs?v=4';
+import {readTrack,convertTrack,distance} from './track.mjs?v=6';
 
 const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getContext('2d'), status=$('status');
 const img=new Image();
@@ -34,14 +34,15 @@ function draw(item){
  if(!item){$('preview-summary').textContent=t('No preview yet. Check the flight details.');center(t('Choose two airports'),955,46,600);return}
  if($('panel').checked){ctx.fillStyle='rgba(0,0,0,.49)';ctx.beginPath();rrect(ctx,150,309,780,1112,43);ctx.fill()}
  const {a,b,duration,km,segments}=item;
- center(a[0]+' → '+b[0],386,26,700,'#fff',2.1);
+ center(a[0]+' → '+b[0],386,28,700,'#fff',2.1);
  const stats=[
   ['Distance',nfmt.format(Math.round(km))+' km',465],
   ['Avg. speed',duration?nfmt.format(Math.round(km*3600/duration))+' km/h':'—',643],
   ['Flight time',duration?clock(duration):'—',821]
  ];
  $('preview-summary').textContent=city(a)+' → '+city(b)+'. '+stats.map(([label,value])=>t(label)+': '+(value==='—'?t('not entered'):value)).join('. ');
- for(const [label,value,y] of stats){center(t(label),y,30);center(value,y+78,66,700)}
+ const lblTrack=isZh()?1.5:0.4;
+ for(const [label,value,y] of stats){center(t(label),y-4,34,500,'rgba(255,255,255,.9)',lblTrack);center(value,y+78,66,700)}
  ctx.beginPath();
  segments.forEach(points=>points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)));
  ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=10;ctx.strokeStyle='#EFD5A0';ctx.stroke();
@@ -53,11 +54,12 @@ function clearBlob(hideButtons){
  clearTimeout(blobTimer);blobToken++;
  if(downloadUrl){URL.revokeObjectURL(downloadUrl);downloadUrl=null}
  downloadBlob=null;
- if($('png-dialog').open)$('png-dialog').close();
+ $('download').removeAttribute('href');
+ if(isDlgOpen($('png-dialog')))closeDlg($('png-dialog'));
  $('export-image').removeAttribute('src');
  $('download-note').textContent='';$('download-retry').hidden=true;$('download-retry').removeAttribute('href');
  if(hideButtons){
-  $('download').removeAttribute('href');$('download').setAttribute('aria-disabled','true');
+  $('download').setAttribute('aria-disabled','true');
   $('open-png').hidden=true;$('share-png').hidden=true;
  }
 }
@@ -67,7 +69,11 @@ function buildBlobNow(rendered){
   const tok=++blobToken;
   canvas.toBlob(blob=>{
    if(tok!==blobToken||state!==rendered){resolve(null);return}
-   if(!blob){status.textContent=t('Could not create the PNG. Try changing a setting.');status.dataset.error='true';resolve(null);return}
+   if(!blob){
+    $('download').setAttribute('aria-disabled','true');
+    $('open-png').hidden=true;$('share-png').hidden=true;
+    status.textContent=t('Could not create the PNG. Try changing a setting.');status.dataset.error='true';resolve(null);return;
+   }
    if(downloadUrl)URL.revokeObjectURL(downloadUrl);
    downloadBlob=blob;
    downloadUrl=URL.createObjectURL(blob);
@@ -148,28 +154,31 @@ function options(id){
  const hits=searchAirports(airports,q,7);
  box.replaceChildren();
  for(const a of hits){
-  const btn=document.createElement('button');btn.type='button';btn.setAttribute('role','option');
+  const btn=document.createElement('button');btn.type='button';btn.setAttribute('role','option');btn.setAttribute('aria-selected','false');btn.tabIndex=-1;
   const heading=document.createElement('span');heading.textContent=a[0]+' · '+city(a)+' ('+a[3]+')';
   const name=document.createElement('small');name.textContent=a[2];
   btn.append(heading,name);
+  btn.addEventListener('focus',()=>btn.setAttribute('aria-selected','true'));
+  btn.addEventListener('blur',()=>btn.setAttribute('aria-selected','false'));
   btn.addEventListener('click',e=>{const keys=e.detail===0;select(id,a);if(keys)input.focus({preventScroll:true})});
   box.append(btn);
  }
- if(!hits.length){const empty=document.createElement('div');empty.className='empty-hit';empty.textContent=t('No matching airport');box.append(empty)}
+ if(!hits.length){const empty=document.createElement('div');empty.className='empty-hit';empty.setAttribute('role','option');empty.setAttribute('aria-disabled','true');empty.textContent=t('No matching airport');box.append(empty)}
  box.hidden=false;input.setAttribute('aria-expanded','true');
- $(id+'-results').textContent=hits.length?t('{n} suggestions. Press Down Arrow to browse.').replace('{n}',hits.length):t('No matching airport');
+ $(id+'-results').textContent=hits.length?(hits.length===1?t('1 suggestion. Press Down Arrow to browse.'):t('{n} suggestions. Press Down Arrow to browse.').replace('{n}',hits.length)):t('No matching airport');
  const vh=window.visualViewport?.height||window.innerHeight;
  if(matchMedia('(max-width: 920px), (max-height: 520px)').matches&&input.getBoundingClientRect().bottom+180>vh){
-  input.closest('.airports > div')?.scrollIntoView({block:'start',behavior:'instant'});
+  try{input.closest('.airports > div')?.scrollIntoView({block:'start',behavior:'auto'})}catch{}
  }
 }
 
 for(const id of ['from','to']){
  const input=$(id),fieldBox=input.closest('.airports > div');
- const reopen=()=>{if(!selection[id]&&input.value.trim()&&$(id+'-list').hidden)options(id)};
+ let suppressReopen=false;
+ const reopen=()=>{if(suppressReopen){suppressReopen=false;return}if(!selection[id]&&input.value.trim()&&$(id+'-list').hidden)options(id)};
  input.addEventListener('focus',reopen);
  input.addEventListener('click',reopen);
- input.addEventListener('input',()=>{selection[id]=undefined;syncClear(id);options(id);update()});
+ input.addEventListener('input',()=>{dirty=true;selection[id]=undefined;syncClear(id);update();options(id)});
  input.addEventListener('keydown',e=>{
   if(e.isComposing||e.keyCode===229)return;
   if(e.key==='Escape'){if(committed[id])select(id,committed[id]);else close(id)}
@@ -177,10 +186,14 @@ for(const id of ['from','to']){
   if(e.key==='Enter'&&!$(id+'-list').hidden){e.preventDefault();$(id+'-list').querySelector('button')?.click()}
  });
  $(id+'-clear')?.addEventListener('click',()=>{
-  input.value='';selection[id]=undefined;syncClear(id);close(id);update();input.focus();
+  const hadPrevious=Boolean(track||['hours','minutes','seconds','km'].some(k=>$(k).value));
+  input.value='';selection[id]=undefined;committed[id]=undefined;
+  if(hadPrevious){resetTrack();clearNumbers();trackStatus('')}
+  showExample(false);dirty=true;
+  syncClear(id);close(id);update();input.focus();
  });
  $(id+'-list').addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if(committed[id])select(id,committed[id]);else close(id);input.focus()}
+  if(e.key==='Escape'){e.preventDefault();suppressReopen=true;if(committed[id])select(id,committed[id]);else close(id);input.focus()}
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling;(n||input).focus()}
  });
  fieldBox.addEventListener('focusout',e=>{if(e.relatedTarget&&!fieldBox.contains(e.relatedTarget))close(id)});
@@ -235,9 +248,9 @@ function loadOsaka(mode){
 
 const confirmDemo=$('track-confirm');
 function askForOsaka(mode){
- if(!airports.length||confirmDemo.open)return;
+ if(!airports.length||isDlgOpen(confirmDemo))return;
  if(!dirty){loadOsaka(mode);return}
- confirmDemo.dataset.mode=mode;confirmDemo.returnValue='';confirmDemo.showModal();
+ confirmDemo.dataset.mode=mode;confirmDemo.returnValue='';openDlg(confirmDemo);
 }
 $('demo').addEventListener('click',()=>askForOsaka('basic'));
 $('track-demo').addEventListener('click',()=>askForOsaka('track'));
@@ -250,7 +263,7 @@ $('swap').addEventListener('click',()=>{
  select('from',to,{silent:true});
  select('to',from,{silent:true});
  dirty=true;showExample(false);
- setRouteNews('Airports swapped. Check flight time if it changed.');
+ setRouteNews(hadTrack?'Airports swapped. Imported track removed; check flight time if it changed.':'Airports swapped. Check flight time if it changed.');
  update(true);
 });
 
@@ -275,15 +288,22 @@ async function ensureBlob(){
 
 async function doShare(){
  const b=await ensureBlob();if(!b)return;
- try{await navigator.share({files:[new File([b],downloadName,{type:'image/png'})],title:'CCESTA'})}catch{}
+ try{await navigator.share({files:[new File([b],downloadName,{type:'image/png'})],title:'CCESTA'})}
+ catch(err){if(err?.name!=='AbortError')openZoom()}
 }
 
+$('download').addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!$('download').hasAttribute('href')){e.preventDefault();$('download').click()}
+});
 $('download').addEventListener('click',async e=>{
  if(!state){e.preventDefault();return}
  if(!downloadUrl){
   e.preventDefault();
   const b=await ensureBlob();
-  if(b)$('download').click();
+  if(b&&downloadUrl){
+   if(isTouch.matches)openZoom();
+   else $('download').click();
+  }
   return;
  }
  const link=$('download-retry');link.href=downloadUrl;link.download=downloadName;link.hidden=false;
@@ -293,29 +313,27 @@ $('download').addEventListener('click',async e=>{
 $('share-png').addEventListener('click',doShare);
 $('png-share')?.addEventListener('click',doShare);
 
-async function openZoom(){
- const dlg=$('png-dialog');if(!state||dlg.open)return;
+let lastPngTrigger=null;
+async function openZoom(trigger=null){
+ const dlg=$('png-dialog');if(!state||isDlgOpen(dlg))return;
+ const tr=trigger||document.activeElement;
  const b=await ensureBlob();if(!b||!downloadUrl)return;
+ lastPngTrigger=tr;
  const shareOk=canSharePng(b,downloadName);
  if($('png-share'))$('png-share').hidden=!shareOk;
  if($('png-dl')){$('png-dl').href=downloadUrl;$('png-dl').download=downloadName;$('png-dl').classList.toggle('is-secondary',shareOk)}
- $('export-image').src=downloadUrl;dlg.showModal();
+ $('export-image').src=downloadUrl;openDlg(dlg);
 }
-$('open-png').addEventListener('click',openZoom);
-$('stage').addEventListener('click',openZoom);
+$('open-png').addEventListener('click',()=>openZoom($('open-png')));
+$('stage').addEventListener('click',()=>openZoom($('stage')));
 $('png-dialog').addEventListener('close',()=>{
  $('export-image').removeAttribute('src');
- if(!$('open-png').hidden)$('open-png').focus({preventScroll:true});
+ const tr=lastPngTrigger;lastPngTrigger=null;
+ if(tr&&tr!==$('stage')&&tr.isConnected&&!tr.hidden)tr.focus({preventScroll:true});
+ else if(tr===$('stage'))document.querySelector('.preview-buttons button[aria-pressed="true"]')?.focus({preventScroll:true});
 });
 
-// Tap backdrop outside any dialog to close
-for(const dlg of document.querySelectorAll('dialog')){
- dlg.addEventListener('click',e=>{
-  if(e.target!==dlg||(!e.clientX&&!e.clientY))return;
-  const r=dlg.getBoundingClientRect();
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();
- });
-}
+wireDialogs();
 
 // Smart floating mobile quick-dock (only visible when both preview & export are scrolled out of view and not typing)
 (()=>{
@@ -348,7 +366,8 @@ for(const dlg of document.querySelectorAll('dialog')){
    document.fonts.load('700 66px CCESTASans').catch(()=>{})
   ]);
   airports=data;byCode=new Map(airports.map(a=>[a[0],a]));
-  loadOsaka('basic');
+  if(!dirty)loadOsaka('basic');
+  else update(true);
  }catch{assetError=true;update()}
 })();
 initIabBanner();
@@ -372,13 +391,16 @@ initLocale(()=>{
  const syncExternalLinks=()=>{
   const l=isZh()?'zh-Hant':'en',th=getActiveTheme();
   const qs='?lang='+l+(document.documentElement.dataset.theme?'&theme='+th:'');
-  $('creator-site').href='https://thechrisxc.com/?lang='+l+'&theme='+th;
-  $('brand-by').href='https://thechrisxc.com/?lang='+l+'&theme='+th;
-  if($('mode-single'))$('mode-single').href='./'+qs;
-  if($('mode-recap'))$('mode-recap').href='recap.html'+qs;
-  if($('mode-globe'))$('mode-globe').href='globe.html'+qs;
-  if($('brand-home'))$('brand-home').href='./'+qs;
+  const localQs=STORAGE_OK?'':qs;
+  $('creator-site').href='https://thechrisxc.com/'+qs;
+  $('brand-by').href='https://thechrisxc.com/'+qs;
+  if($('mode-single'))$('mode-single').href='./'+localQs;
+  if($('mode-recap'))$('mode-recap').href='recap.html'+localQs;
+  if($('mode-globe'))$('mode-globe').href='globe.html'+localQs;
+  if($('brand-home'))$('brand-home').href='./'+localQs;
   if($('theme-toggle'))$('theme-toggle').title=t('Toggle light or dark mode');
+  $('from-list')?.setAttribute('aria-label',isZh()?'出發機場建議':'Departure airport suggestions');
+  $('to-list')?.setAttribute('aria-label',isZh()?'抵達機場建議':'Arrival airport suggestions');
  };
  syncExternalLinks();
  trackStatus(...notice);showExample(exampleShown);setRouteNews(routeNewsKey);
@@ -387,10 +409,11 @@ initLocale(()=>{
 initTheme(()=>{
  const l=isZh()?'zh-Hant':'en',th=getActiveTheme();
  const qs='?lang='+l+(document.documentElement.dataset.theme?'&theme='+th:'');
- $('creator-site').href='https://thechrisxc.com/?lang='+l+'&theme='+th;
- $('brand-by').href='https://thechrisxc.com/?lang='+l+'&theme='+th;
- if($('mode-single'))$('mode-single').href='./'+qs;
- if($('mode-recap'))$('mode-recap').href='recap.html'+qs;
- if($('mode-globe'))$('mode-globe').href='globe.html'+qs;
- if($('brand-home'))$('brand-home').href='./'+qs;
+ const localQs=STORAGE_OK?'':qs;
+ $('creator-site').href='https://thechrisxc.com/'+qs;
+ $('brand-by').href='https://thechrisxc.com/'+qs;
+ if($('mode-single'))$('mode-single').href='./'+localQs;
+ if($('mode-recap'))$('mode-recap').href='recap.html'+localQs;
+ if($('mode-globe'))$('mode-globe').href='globe.html'+localQs;
+ if($('brand-home'))$('brand-home').href='./'+localQs;
 });

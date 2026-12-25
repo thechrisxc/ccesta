@@ -62,7 +62,7 @@ export function regionName(cc, lang, worldNames = {}) {
   return code;
 }
 
-import { EN_CITY } from './locale.mjs?v=8';
+import { EN_CITY } from './locale.mjs?v=18';
 
 // Clean short city names for the globe map (inherits EN_CITY from locale.mjs)
 const SHORT_EN = { ...EN_CITY, IAD:'Washington', DCA:'Washington', ONT:'Los Angeles' };

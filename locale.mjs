@@ -11,6 +11,7 @@ const zh={
  'Enter whole numbers: 0–99 hours and 0–59 minutes or seconds.':'請填整數：小時 0 到 99，分鐘和秒數 0 到 59。',
  'Enter a distance from 1 to 99,999 km, or leave it blank.':'距離請填 1 到 99,999 公里，也可以留空。',
  'Showing the Osaka example. Choose your own airports to get started.':'目前顯示大阪範例，可以直接換成自己的機場。',
+ '1 suggestion. Press Down Arrow to browse.':'找到 1 個建議，按向下鍵瀏覽。',
  '{n} suggestions. Press Down Arrow to browse.':'找到 {n} 個建議，按向下鍵瀏覽。',
  'Search by city, airport name or code, then choose a result.':'輸入城市、機場名或代碼，再從清單選一座機場。',
  'Add a flight time to show average speed.':'填寫飛行時間後，就會顯示平均速度。',
@@ -25,6 +26,7 @@ const zh={
  'Reading flight track…':'正在讀取航跡…',
  'Route changed. Previous flight details cleared.':'機場已更換，原本的航跡、飛行時間和自訂距離已清除。',
  'Airports swapped. Check flight time if it changed.':'已交換出發和抵達；若飛行時間不同記得調整。',
+ 'Airports swapped. Imported track removed; check flight time if it changed.':'已交換出發和抵達，原本的航跡已移除；若飛行時間不同記得調整。',
  'Choose your departure and arrival airports before importing.':'請先選好出發和抵達機場，再匯入航跡。',
  'Your airport selection changed. Choose both airports and try again.':'機場已更換，請選好兩座機場後再匯入。',
  'This track does not start and end near your selected airports. Check the airports and their order.':'航跡的起點或終點不在所選機場附近。請確認機場和出發、抵達順序。',
@@ -39,7 +41,7 @@ const zh={
  'Departure':'出發','Arrival':'抵達','Airport, city or code':'搜尋城市、機場或代碼',
  'Swap airports':'交換出發和抵達','Load example':'載入範例',
  'Import a flight track':'匯入航跡檔','Advanced':'進階',
- 'Choose a GPX or KML file. Screenshots won’t work. Your file stays on this device.':'選擇 GPX 或 KML 檔，截圖不能用。檔案不會上傳。',
+ 'Choose a GPX or KML file. Screenshots won’t work. Your file stays on this device.':'選擇 GPX 或 KML 檔，不支援截圖。檔案只留在你的裝置。',
  'Load the Osaka example?':'要換成台北 → 大阪嗎？',
  'This replaces your airports, imported track, and flight time, and clears any custom distance.':'會換掉你選的機場、已匯入的航跡和飛行時間，也會清除自訂距離。',
  'Keep my route':'保留原本設定','Load Osaka example':'套用範例',
@@ -47,12 +49,12 @@ const zh={
  'Flight time':'飛行時間','optional':'選填','Hours':'小時','Minutes':'分鐘','Seconds':'秒',
  'Custom distance (km)':'自訂距離（公里）','Leave blank to use route distance':'留空就用路線距離',
  'Add a translucent black backing':'加上半透明黑底','Helps the white text and gold line stand out on bright footage.':'影片畫面太亮時，讓白字和金色路線更清楚。',
- 'Download PNG':'下載 PNG','Download again':'沒下載？再試一次','1080 × 1920 · 9:16 · Made on your device':'1080 × 1920 · 9:16 · 不用上傳',
- 'Live preview':'預覽','Flight overlay preview':'飛行路線貼紙預覽','Dark':'深色','Light':'淺色','Grid':'透明格',
+ 'Download PNG':'下載 PNG','Download again':'沒下載？再試一次','1080 × 1920 · 9:16 · Made on your device':'1080 × 1920 · 9:16 · 本機產出，檔案不上傳',
+ 'Live preview':'預覽','Flight overlay preview':'飛行路線貼紙預覽','Preview background':'預覽背景','Dark':'深色','Light':'淺色','Grid':'透明格',
  'Background won’t appear in your PNG. Tap preview to zoom.':'底色不會存進圖片，點擊預覽可放大檢視。',
  'Without an imported flight track, the line and distance are airport-to-airport estimates.':'沒匯入航跡時，路線和距離都按兩座機場估算。',
  'Airport data: OurAirports':'機場資料：OurAirports',
- 'More tutorials, free travel guides, and photography tips.':'我的其他教學、免費旅遊指南和拍照技巧都在這裡。',
+ 'More tutorials, free travel guides and photography tips.':'更多免費旅遊指南、短影音教學與拍攝技巧。',
  'Visit my website':'逛逛我的網站','Language':'語言','Toggle light or dark mode':'切換淺色或深色模式',
  'Choose two airports':'先選出發和抵達機場','Distance':'飛行距離','Avg. speed':'平均速度',
  'Could not load the tool. Reload to try again.':'載入失敗，重新整理試試看。',
@@ -147,10 +149,11 @@ const PRIMARY_HUBS=new Set([
  'GRU','EZE','SCL','LIM','BOG','SYD','MEL','BNE','AKL'
 ]);
 
-export const norm=s=>String(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().trim();
+const FOLD={ł:'l',ø:'o',đ:'d',ð:'d',ı:'i',æ:'ae',œ:'oe',ß:'ss',þ:'th'};
+export const norm=s=>String(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[łøđðıæœßþ]/g,c=>FOLD[c]||c).trim();
 
 export function isInAppBrowser(){
- return /Instagram|Line\/|FBAN|FBAV|Barcelona|Threads|MicroMessenger/i.test(navigator.userAgent||'');
+ return /Instagram|Line\/|FBAN|FBAV|Barcelona|Threads|MicroMessenger|TikTok|musical_ly|BytedanceWebview/i.test(navigator.userAgent||'');
 }
 export function initIabBanner(){
  const b=document.getElementById('iab-banner');
@@ -172,58 +175,154 @@ export function readSavedTheme(){
  }catch{}
  return '';
 }
+export let STORAGE_OK=(()=>{try{const k='__cc_t';localStorage.setItem(k,'1');localStorage.removeItem(k);return true}catch{return false}})();
+export function isBackForwardNav(){
+ try{
+  const n=performance.getEntriesByType?.('navigation')?.[0];
+  if(n)return n.type==='back_forward';
+  return performance.navigation?.type===2;
+ }catch{return false}
+}
+export function syncCanonical(baseUrl,val){
+ try{
+  const el=document.querySelector('link[rel="canonical"]');
+  if(el)el.href=val==='zh-Hant'?baseUrl+'?lang=zh-Hant':baseUrl;
+ }catch{}
+}
 export function saveTheme(val){
- try{localStorage.setItem(THEME_KEY,val==='light'?'light':'dark')}catch{}
+ try{localStorage.setItem(THEME_KEY,val==='light'?'light':'dark');return true}catch{STORAGE_OK=false;return false}
 }
 export function getActiveTheme(){
  const cur=document.documentElement.dataset.theme;
  if(cur==='light'||cur==='dark')return cur;
  return window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light';
 }
-export function syncUrlTheme(val){
+export function syncUrlTheme(val,force=false){
  try{
   const u=new URL(location.href);
-  if(u.searchParams.has('theme')&&u.searchParams.get('theme')!==val){
-   u.searchParams.set('theme',val);
-   history.replaceState(null,'',u);
+  if(force||u.searchParams.has('theme')){
+   if(!val){u.searchParams.delete('theme');history.replaceState(null,'',u)}
+   else if(u.searchParams.get('theme')!==val){u.searchParams.set('theme',val);history.replaceState(null,'',u)}
   }
  }catch{}
 }
 function updateThemeColorMeta(active){
  try{
-  const hex=active==='dark'?'#151411':'#faf7f1';
+  const explicit=document.documentElement.dataset.theme;
   let m=document.querySelector('meta[name="theme-color"]:not([media])');
-  if(!m){m=document.createElement('meta');m.name='theme-color';document.head.append(m)}
-  m.content=hex;
+  if(!explicit){m?.remove();return}
+  if(!m){m=document.createElement('meta');m.name='theme-color'}
+  if(m!==document.head.firstElementChild)document.head.prepend(m);
+  m.content=active==='dark'?'#12110e':'#faf7f1';
  }catch{}
 }
 export function initTheme(onChange){
  const btn=document.getElementById('theme-toggle');
  const darkPref=window.matchMedia?.('(prefers-color-scheme: dark)');
- const apply=(val,fromClick=false)=>{
+ const apply=(val,fromClick=false,forceUrl=false)=>{
   if(val==='light'||val==='dark')document.documentElement.dataset.theme=val;
+  else delete document.documentElement.dataset.theme;
   const active=getActiveTheme();
   btn?.setAttribute('aria-pressed',String(active==='dark'));
   updateThemeColorMeta(active);
-  if(fromClick)syncUrlTheme(active);
+  if(fromClick)syncUrlTheme(val?active:'',forceUrl);
   onChange?.(active);
  };
+ const savedInit=readSavedTheme();
  const tq=new URLSearchParams(location.search).get('theme');
- if(tq==='light'||tq==='dark'){saveTheme(tq);apply(tq,false)}
- else{apply(readSavedTheme(),false)}
+ if(isBackForwardNav()&&savedInit){apply(savedInit,false);syncUrlTheme(savedInit)}
+ else if(tq==='light'||tq==='dark'){saveTheme(tq);apply(tq,false)}
+ else{apply(savedInit,false)}
  btn?.addEventListener('click',()=>{
   const next=getActiveTheme()==='dark'?'light':'dark';
-  saveTheme(next);
-  apply(next,true);
+  const stored=saveTheme(next);
+  apply(next,true,!stored);
  });
- darkPref?.addEventListener?.('change',()=>{if(!readSavedTheme())apply('',false)});
+ darkPref?.addEventListener?.('change',()=>{if(STORAGE_OK&&!readSavedTheme())apply('',false);else if(!document.documentElement.dataset.theme)apply('',false)});
  const sync=()=>{
+  if(!STORAGE_OK){
+   const active=getActiveTheme();
+   btn?.setAttribute('aria-pressed',String(active==='dark'));
+   updateThemeColorMeta(active);
+   onChange?.(active);
+   return;
+  }
   const saved=readSavedTheme();
-  if(saved&&saved!==document.documentElement.dataset.theme)apply(saved,false);
+  if(saved&&saved!==document.documentElement.dataset.theme){apply(saved,false);syncUrlTheme(saved)}
+  else if(!saved&&document.documentElement.dataset.theme){apply('',false);syncUrlTheme('')}
+  else if(!saved)apply('',false);
   else updateThemeColorMeta(getActiveTheme());
  };
  window.addEventListener('pageshow',sync);
- window.addEventListener('storage',e=>{if(e.key===THEME_KEY)sync()});
+ window.addEventListener('storage',e=>{if(e.key===THEME_KEY||e.key===null)sync()});
+}
+export function isDlgOpen(d){return Boolean(d&&(d.open||d.hasAttribute('open')))}
+export function openDlg(d){
+ if(!d)return;
+ d._returnFocus=document.activeElement;
+ if(typeof d.showModal==='function'){if(!d.open)d.showModal()}
+ else{
+  d._openedAt=Date.now();
+  d.setAttribute('open','');
+  if(!d.hasAttribute('role'))d.setAttribute('role','dialog');
+  d.setAttribute('aria-modal','true');
+  const first=d.querySelector('button:not([disabled]),a[href],input:not([disabled])');
+  first?.focus?.();
+ }
+}
+export function closeDlg(d,val){
+ if(!d)return;
+ if(val!==undefined)d.returnValue=val;
+ if(typeof d.close==='function'){if(d.open)d.close()}
+ else if(d.hasAttribute('open')){
+  d.removeAttribute('open');
+  d.dispatchEvent(new Event('close'));
+  try{d._returnFocus?.focus?.()}catch{}
+ }
+}
+export function wireDialogs(){
+ const fallbacks=[];
+ for(const dlg of document.querySelectorAll('dialog')){
+  if(typeof dlg.showModal==='function'){
+   dlg.addEventListener('click',e=>{
+    if(e.target!==dlg||(!e.clientX&&!e.clientY))return;
+    const r=dlg.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDlg(dlg);
+   });
+  }else{
+   fallbacks.push(dlg);
+   dlg.querySelectorAll('form[method="dialog"]').forEach(form=>{
+    form.querySelectorAll('button, input[type="submit"]').forEach(b=>{
+     b.addEventListener('click',()=>{form._subVal=b.value??''});
+    });
+    form.addEventListener('submit',e=>{
+     e.preventDefault();
+     const val=e.submitter?.value??form._subVal??'';
+     form._subVal='';
+     closeDlg(dlg,val);
+    });
+   });
+  }
+ }
+ if(fallbacks.length){
+  document.addEventListener('keydown',e=>{
+   const open=fallbacks.find(d=>isDlgOpen(d));
+   if(!open)return;
+   if(e.key==='Escape'){closeDlg(open,'cancel');return}
+   if(e.key==='Tab'){
+    const focusables=[...open.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);
+    if(!focusables.length)return;
+    const first=focusables[0],last=focusables[focusables.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+   }
+  });
+  document.addEventListener('click',e=>{
+   fallbacks.forEach(d=>{
+    if(isDlgOpen(d)&&Date.now()-(d._openedAt||0)>120&&!d.contains(e.target)){e.preventDefault();e.stopPropagation();closeDlg(d,'cancel')}
+   });
+  },true);
+ }
 }
 export function readSavedLocale(){
  try{
@@ -233,13 +332,14 @@ export function readSavedLocale(){
  return '';
 }
 export function saveLocale(val){
- try{localStorage.setItem(STORAGE_KEY,val==='zh-Hant'?'zh-Hant':'en')}catch{}
+ try{localStorage.setItem(STORAGE_KEY,val==='zh-Hant'?'zh-Hant':'en');return true}catch{STORAGE_OK=false;return false}
 }
 export function detectLocale(){
+ const saved=readSavedLocale();
+ if(isBackForwardNav()&&saved)return saved;
  const q=new URLSearchParams(location.search).get('lang');
  if(q==='en'){saveLocale('en');return 'en'}
  if(q==='zh-Hant'||q==='zh'||q==='zh-TW'){saveLocale('zh-Hant');return 'zh-Hant'}
- const saved=readSavedLocale();
  if(saved)return saved;
  const langs=navigator.languages?.length?navigator.languages:[navigator.language||''];
  for(const l of langs){
@@ -251,24 +351,27 @@ export function detectLocale(){
 export function clearI18nPending(){
  document.documentElement.classList.remove('i18n-pending');
 }
-export function syncUrlLang(val){
+export function syncUrlLang(val,force=false){
  try{
   const u=new URL(location.href);
-  if(u.searchParams.get('lang')!==val){
-   u.searchParams.set('lang',val);
-   history.replaceState(null,'',u);
+  if(force||u.searchParams.has('lang')){
+   if(u.searchParams.get('lang')!==val){
+    u.searchParams.set('lang',val);
+    history.replaceState(null,'',u);
+   }
   }
  }catch{}
 }
 export function watchLocaleSync(getLang,onSync){
  const sync=()=>{
+  if(!STORAGE_OK)return;
   const saved=readSavedLocale();
   if(saved&&saved!==getLang()){
    if(onSync(saved)!==false)syncUrlLang(saved);
   }
  };
  window.addEventListener('pageshow',sync);
- window.addEventListener('storage',e=>{if(e.key===STORAGE_KEY)sync()});
+ window.addEventListener('storage',e=>{if(e.key===STORAGE_KEY||e.key===null)sync()});
 }
 
 let lang='en';
@@ -339,8 +442,11 @@ export function initLocale(onChange){
   for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.locale===lang));
   if(fromClick){
    saveLocale(lang);
+   syncUrlLang(lang,!STORAGE_OK);
+  }else if(isBackForwardNav()){
    syncUrlLang(lang);
   }
+  syncCanonical('https://ccesta.thechrisxc.com/',lang);
   onChange();
   clearI18nPending();
  };
