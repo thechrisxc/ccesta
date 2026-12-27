@@ -12,7 +12,7 @@ const en={
  draftRestored:'Restored your saved draft from this browser (re-import GPX/KML tracks if needed).',
  draftSaveErr:'Could not save draft in this browser (private mode or storage full). Your current session still works.',
  add:'+ Add flight',addReturn:'+ Return flight',sample:'Load example',clear:'Clear flights',
- dockPreview:'↑ Preview',dockSave:'Save sticker ↓',clearInput:'Clear input',
+ dockPreview:'↑ Preview',dockSave:'Save sticker ↓',clearFrom:'Clear departure airport',clearTo:'Clear arrival airport',
  iabNotice:'Using an in-app browser? If saving or downloading doesn’t start, tap the menu and open in Safari or Chrome.',
  dismissNotice:'Dismiss notice',
  estimate:'Flights without an imported track use airport-to-airport estimates. Your draft saves automatically in this browser (imported GPX/KML files stay on-device and are not stored in drafts).',
@@ -23,7 +23,7 @@ const en={
  retry:'Download again',spec:'1080 × 1920 · 9:16 · Made on your device',
  one:'Download this flight',leg:'Flight',from:'Departure',to:'Arrival',
  time:'Flight time (optional)',h:'h',m:'m',s:'s',
- swap:'Swap airports',remove:'Remove flight',moveUp:'Move up',moveDown:'Move down',more:'Track file & single export',
+ swap:'Swap airports',remove:'Remove flight',moveUp:'Move flight up',moveDown:'Move flight down',more:'Track file & single export',
  trackBadge:'Track',sampleBadge:'Demo',
  trackHelp:'GPX or KML (max 8 MB), not screenshots. Files stay on your device.',
  pickFile:'Import GPX / KML',delTrack:'Remove track',
@@ -66,7 +66,7 @@ const zh={
  draftRestored:'已自動還原你上次在這個瀏覽器編輯的草稿（如有匯入 GPX／KML 航跡，請重新匯入）。',
  draftSaveErr:'目前瀏覽器無法寫入暫存草稿（可能是無痕模式或空間已滿），仍可正常預覽與下載。',
  add:'＋ 新增航段',addReturn:'＋ 加回程',sample:'載入範例',clear:'清空航段',
- dockPreview:'↑ 看預覽',dockSave:'儲存貼紙 ↓',clearInput:'清除輸入',
+ dockPreview:'↑ 看預覽',dockSave:'儲存貼紙 ↓',clearFrom:'清除出發機場',clearTo:'清除抵達機場',
  iabNotice:'正在用 App 內建瀏覽器？若無法直接下載或存圖，請點右上角選單改用 Safari 或 Chrome 開啟。',
  dismissNotice:'關閉提示',
  estimate:'未匯入航跡的航段以兩座機場間距離估算；航段草稿會自動暫存在此瀏覽器（匯入的 GPX／KML 航跡只留在裝置上，不會寫入草稿）。',
@@ -235,14 +235,15 @@ function mount(focusTarget=''){
   const badge=create('span',{class:'leg-badge',hidden:''});
   titleWrap.append(badge);
 
+  const actionName = key => `${t(key)} · ${t('leg')} ${i + 1}`;
   const tools=create('div',{class:'leg-tools'});
-  const upBtn=create('button',{type:'button',class:'icon-move','data-focus-id':`up-${f.id}`,'aria-label':t('moveUp'),title:t('moveUp')},'↑');
+  const upBtn=create('button',{type:'button',class:'icon-move','data-focus-id':`up-${f.id}`,'aria-label':actionName('moveUp'),title:t('moveUp')},'↑');
   upBtn.disabled=i===0;
   upBtn.onclick=()=>{if(i>0){[tracks[i-1],tracks[i]]=[tracks[i],tracks[i-1]];markEdited();mount(i-1===0?`dn-${f.id}`:`up-${f.id}`)}};
-  const dnBtn=create('button',{type:'button',class:'icon-move','data-focus-id':`dn-${f.id}`,'aria-label':t('moveDown'),title:t('moveDown')},'↓');
+  const dnBtn=create('button',{type:'button',class:'icon-move','data-focus-id':`dn-${f.id}`,'aria-label':actionName('moveDown'),title:t('moveDown')},'↓');
   dnBtn.disabled=i===tracks.length-1;
   dnBtn.onclick=()=>{if(i<tracks.length-1){[tracks[i],tracks[i+1]]=[tracks[i+1],tracks[i]];markEdited();mount(i+1===tracks.length-1?`up-${f.id}`:`dn-${f.id}`)}};
-  const swapBtn=create('button',{type:'button',class:'icon-swap','data-focus-id':`sw-${f.id}`,'aria-label':t('swap'),title:t('swap')},'⇄');
+  const swapBtn=create('button',{type:'button',class:'icon-swap','data-focus-id':`sw-${f.id}`,'aria-label':actionName('swap'),title:t('swap')},'⇄');
   swapBtn.disabled=!f.a||!f.b||f.a===f.b;
   swapBtn.onclick=()=>{
    if(!f.a||!f.b||f.a===f.b)return;
@@ -252,7 +253,7 @@ function mount(focusTarget=''){
    if(f.sampleTime){f.h='';f.m='';f.s='';f.sampleTime=false}
    markEdited();mount(`sw-${f.id}`);
   };
-  const del=create('button',{type:'button',class:'icon-del','data-focus-id':`dl-${f.id}`,'aria-label':t('remove'),title:t('remove')},'✕');
+  const del=create('button',{type:'button',class:'icon-del','data-focus-id':`dl-${f.id}`,'aria-label':actionName('remove'),title:t('remove')},'✕');
   del.disabled=tracks.length===1;
   del.onclick=()=>{
    tracks.splice(i,1);
@@ -274,7 +275,7 @@ function mount(focusTarget=''){
     spellcheck:'false',maxlength:'80','aria-controls':id+'-results'
    });
    input.value=f[k]?airportName(f[k]):f[k+'t'];
-   const clearBtn=create('button',{type:'button',class:'combo-clear','aria-label':t('clearInput')},'×');
+   const clearBtn=create('button',{type:'button',class:'combo-clear','aria-label':actionName(k === 'a' ? 'clearFrom' : 'clearTo')},'×');
    clearBtn.hidden=!input.value;
    wrap.append(input,clearBtn);
    const res=create('div',{id:id+'-results',class:'choices',role:'listbox','aria-label':`${t('leg')} ${i+1} ${t(key)}`,hidden:''});
@@ -378,7 +379,7 @@ function mount(focusTarget=''){
   const more=create('details',{class:'leg-more'});
   if(f.moreOpen)more.open=true;
   more.ontoggle=()=>{f.moreOpen=more.open};
-  more.append(create('summary',{},t('more')));
+  more.append(create('summary',{'aria-label':actionName('more')},t('more')));
   const body=create('div',{class:'leg-more-body'});
   body.append(create('p',{},t('trackHelp')));
   const fid='track-'+f.id;
