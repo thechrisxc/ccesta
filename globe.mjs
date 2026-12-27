@@ -39,7 +39,7 @@ const en = {
   leg: 'Leg', from: 'From', to: 'To', search: 'City, airport or code',
   mode: 'Transport', operator: 'Airline / operator (optional)', operatorPh: 'e.g. EVA Air, FlixBus',
   mFlight: 'Flight', mBus: 'Bus', mTrain: 'Train', mCar: 'Car / Drive', mFerry: 'Ferry',
-  swap: 'Swap stops', remove: 'Remove leg', moveUp: 'Move up', moveDown: 'Move down', more: 'Custom distance & GPX/KML',
+  swap: 'Swap stops', remove: 'Remove leg', moveUp: 'Move leg up', moveDown: 'Move leg down', more: 'Custom distance & GPX/KML',
   customKm: 'Custom distance (km, optional)', customKmMi: 'Custom distance (km, optional · auto-converted to mi)', customKmPh: 'Leave blank for estimate',
   pickFile: 'Import GPX / KML', delTrack: 'Remove track', trackBadge: 'Track',
   trackHelp: 'Optional GPX or KML (max 8 MB). Files stay on your device.',
@@ -499,14 +499,15 @@ function mount(focusTarget = '', preventScroll = true) {
     if (l.trackPoints) badge.hidden = false;
     tw.append(badge);
 
+    const actionName = key => `${t(key)} · ${t('leg')} ${i + 1}`;
     const tools = create('div', { class: 'leg-tools' });
-    const upBtn = create('button', { type: 'button', class: 'icon-move', 'data-focus-id': `up-${l.id}`, 'aria-label': t('moveUp'), title: t('moveUp') }, '↑');
+    const upBtn = create('button', { type: 'button', class: 'icon-move', 'data-focus-id': `up-${l.id}`, 'aria-label': actionName('moveUp'), title: t('moveUp') }, '↑');
     upBtn.disabled = exporting || i === 0;
     upBtn.onclick = () => { if (i > 0) { stopPlay(); [legs[i - 1], legs[i]] = [legs[i], legs[i - 1]]; markEdited(); mount(i - 1 === 0 ? `dn-${l.id}` : `up-${l.id}`); } };
-    const dnBtn = create('button', { type: 'button', class: 'icon-move', 'data-focus-id': `dn-${l.id}`, 'aria-label': t('moveDown'), title: t('moveDown') }, '↓');
+    const dnBtn = create('button', { type: 'button', class: 'icon-move', 'data-focus-id': `dn-${l.id}`, 'aria-label': actionName('moveDown'), title: t('moveDown') }, '↓');
     dnBtn.disabled = exporting || i === legs.length - 1;
     dnBtn.onclick = () => { if (i < legs.length - 1) { stopPlay(); [legs[i], legs[i + 1]] = [legs[i + 1], legs[i]]; markEdited(); mount(i + 1 === legs.length - 1 ? `up-${l.id}` : `dn-${l.id}`); } };
-    const swapBtn = create('button', { type: 'button', class: 'icon-swap', 'data-focus-id': `sw-${l.id}`, 'aria-label': t('swap'), title: t('swap') }, '⇄');
+    const swapBtn = create('button', { type: 'button', class: 'icon-swap', 'data-focus-id': `sw-${l.id}`, 'aria-label': actionName('swap'), title: t('swap') }, '⇄');
     swapBtn.disabled = exporting || !l.a || !l.b || l.a[0] === l.b[0];
     swapBtn.onclick = () => {
       if (!l.a || !l.b || l.a[0] === l.b[0]) return;
@@ -516,7 +517,7 @@ function mount(focusTarget = '', preventScroll = true) {
       l.trackPoints = null; l.trackKm = null; l.trackErr = false; l.importToken = null; l.reading = false;
       markEdited(); mount(`sw-${l.id}`);
     };
-    const delBtn = create('button', { type: 'button', class: 'icon-del', 'data-focus-id': `dl-${l.id}`, 'aria-label': t('remove'), title: t('remove') }, '✕');
+    const delBtn = create('button', { type: 'button', class: 'icon-del', 'data-focus-id': `dl-${l.id}`, 'aria-label': actionName('remove'), title: t('remove') }, '✕');
     delBtn.disabled = exporting || legs.length === 1;
     delBtn.onclick = () => {
       stopPlay(); legs.splice(i, 1);
@@ -688,7 +689,7 @@ function mount(focusTarget = '', preventScroll = true) {
     const more = create('details', { class: 'leg-more' });
     if (l.moreOpen) more.open = true;
     more.ontoggle = () => { l.moreOpen = more.open; };
-    more.append(create('summary', {}, t('more')));
+    more.append(create('summary', { 'aria-label': actionName('more') }, t('more')));
     const body = create('div', { class: 'leg-more-body' });
     const kmWrap = create('div', { class: 'leg-km-row' });
     const kId = `gk-${l.id}`;

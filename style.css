@@ -327,7 +327,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
 .actions button{font-size:.9rem;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 
 .toggle{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-weight:400;margin:0;min-height:44px;padding:4px 0}
-.toggle input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--gold);flex:none}
+.toggle input{width:36px;height:36px;min-width:36px;min-height:36px;margin:1px 0 0;accent-color:var(--gold);flex:none}
 .toggle strong{font-weight:700;color:var(--cream)}
 html[lang=zh-Hant] .toggle strong{font-weight:600}
 .toggle small{display:block;margin-top:2px}
@@ -399,6 +399,7 @@ html[lang=zh-Hant] .advanced>summary{font-weight:600}
 .leg-badge{font-size:.72rem;font-weight:700;color:var(--cream);background:var(--badge-bg);border:1px solid var(--badge-edge);border-radius:var(--radius-ctrl);padding:1px 7px;white-space:nowrap}
 .leg-tools{display:flex;gap:4px;align-items:center;margin-left:auto;flex:none}
 .leg-tools button{min-height:44px;min-width:44px;padding:4px 8px;font-size:.95rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.leg-tools button.icon-move:disabled{opacity:1;color:var(--muted);background:var(--panel-sub);border-style:dashed}
 .leg-tools button.icon-del{margin-left:4px;color:var(--danger);border-color:var(--danger-edge);background:var(--danger-bg)}
 .leg-tools button.icon-del:hover:not(:disabled){background:var(--danger-bg-hover);border-color:var(--danger)}
 .leg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}

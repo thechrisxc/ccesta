@@ -30,7 +30,7 @@
 <link rel="modulepreload" href="locale.mjs?v=18">
 <link rel="modulepreload" href="route.mjs?v=3">
 <link rel="modulepreload" href="track.mjs?v=6">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 <script type="module" src="app.js?v=21"></script>
 <script defer src="analytics.js"></script>
 <meta property="og:type" content="website">
@@ -127,8 +127,8 @@
         <p>Choose a GPX or KML file. Screenshots won’t work. Your file stays on this device.</p>
         <input id="track" type="file" accept=".gpx,.kml" hidden>
         <div class="actions">
-          <button id="track-pick" type="button">Import GPX / KML</button>
-          <button id="track-demo" type="button">Try a simulated track</button>
+          <button id="track-pick" type="button" aria-label="Import GPX / KML">Import GPX / KML</button>
+          <button id="track-demo" type="button" aria-label="Try a simulated track">Try a simulated track</button>
           <button id="track-reset" type="button" hidden>Remove track</button>
         </div>
         <p id="track-status" aria-live="polite"></p>
