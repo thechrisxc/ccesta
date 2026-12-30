@@ -363,11 +363,11 @@ html[lang=zh-Hant] .advanced>summary{font-weight:600}
   aspect-ratio:9/16;
   border-radius:var(--radius-panel);
   overflow:hidden;
-  background:radial-gradient(ellipse at 30% 15%,#3d3428,#181714 66%);
+  background:#181714;
   border:1px solid var(--stage-edge);
   cursor:zoom-in;
 }
-.stage.light{background:radial-gradient(ellipse at 30% 15%,#fff,#d6ccb9 75%)}
+.stage.light{background:#767676}
 .stage.grid{background:repeating-conic-gradient(#26231f 0% 25%,#3a342d 0% 50%) 0 0/18px 18px}
 .stage canvas{display:block;width:100%;height:100%}
 .preview-jump{display:none}
