@@ -1,10 +1,10 @@
 // Pure HTML5 2D Canvas orthographic globe renderer for CCESTA Travel Recap (Cinema Engine v4).
-// Features: Warm Obsidian Gold & Editorial Linen themes, subtle 35mm film grain, deep-space starfield,
+// Features: Obsidian Gold, Pearl Coast and Natural Earth themes, subtle 35mm film grain, deep-space starfield,
 // atmospheric rim glow, 3D arched flight ribbons + ground shadows, true forward-facing smooth steering
 // for ALL ground/sea/air vehicles, IG Reels / 4:5 Feed Golden Safe Zone (y=336–1370), km/mi support,
 // arrival pulse rings, and guaranteed zero-overlap moving avatar + rotation-aware city labels.
 
-import { regionName, shortCity } from './globe-data.mjs?v=12';
+import { regionName, shortCity } from './globe-data.mjs?v=13';
 
 export const LW = 1080;
 export const LH = 1920;
@@ -399,7 +399,7 @@ function drawCountryHighlight(ctx, world, cc, lev, c, e, n, R, cx, cy, op, time,
 
   // Clean luminous warm champagne-gold fill (zero muddy olive-brown!)
   ctx.fillStyle = isLight
-    ? `rgba(222,188,128,${(0.46 * sm(lev) * op).toFixed(3)})`
+    ? `rgba(209,172,102,${(0.28 * sm(lev) * op).toFixed(3)})`
     : `rgba(232,198,136,${(0.24 * sm(lev) * op).toFixed(3)})`;
   ctx.fill('evenodd');
 
@@ -688,7 +688,7 @@ function drawFlag(ctx, flags, cc, x, y, w, h, alpha = 1, isLight = false) {
   ctx.drawImage(flags.img, col * flags.w, row * flags.h, flags.w, flags.h, x, y, w, h);
   ctx.restore();
   if (isLight) {
-    ctx.strokeStyle = 'rgba(34,32,31,0.16)';
+    ctx.strokeStyle = 'rgba(32,41,49,0.16)';
     ctx.lineWidth = 1.25;
     ctx.stroke();
   }
@@ -713,7 +713,7 @@ function drawTracked(ctx, y, text, color, size = 44, tracking = 9, maxW = 900, i
   ctx.fillStyle = color;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.shadowColor = isLight ? 'rgba(250,246,238,0.85)' : 'rgba(5,6,10,0.82)';
+  ctx.shadowColor = isLight ? 'rgba(255,255,255,0.85)' : 'rgba(5,6,10,0.82)';
   ctx.shadowBlur = isLight ? 10 : 16;
   for (let i = 0; i < chars.length; i++) {
     ctx.fillText(chars[i], x, y);
@@ -782,8 +782,8 @@ function drawPlaceTagBox(ctx, flags, box, m, name, cc, alpha, size = 35, isLight
   ctx.scale(rx, ry);
   const halo = ctx.createRadialGradient(0, 0, 0.12, 0, 0, 1);
   if (isLight) {
-    halo.addColorStop(0, `rgba(250,246,238,${(0.72 * a).toFixed(3)})`);
-    halo.addColorStop(1, 'rgba(250,246,238,0)');
+    halo.addColorStop(0, `rgba(255,255,255,${(0.72 * a).toFixed(3)})`);
+    halo.addColorStop(1, 'rgba(255,255,255,0)');
   } else {
     halo.addColorStop(0, `rgba(6,8,13,${(0.68 * a).toFixed(3)})`);
     halo.addColorStop(1, 'rgba(6,8,13,0)');
@@ -795,10 +795,10 @@ function drawPlaceTagBox(ctx, flags, box, m, name, cc, alpha, size = 35, isLight
   if (m.hasFlag) drawFlag(ctx, flags, cc, x0, midY - m.fh / 2, m.fw, m.fh, a, isLight);
   ctx.globalAlpha = a;
   ctx.font = `700 ${size}px ${FONT_STACK}`;
-  ctx.fillStyle = isLight ? '#22201f' : '#faf7f1';
+  ctx.fillStyle = isLight ? '#202931' : '#faf7f1';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.shadowColor = isLight ? 'rgba(250,246,238,0.85)' : 'rgba(5,6,10,0.95)';
+  ctx.shadowColor = isLight ? 'rgba(255,255,255,0.85)' : 'rgba(5,6,10,0.95)';
   ctx.shadowBlur = isLight ? 8 : 14;
   ctx.fillText(name, x0 + m.fw + m.gap, midY + 1);
   ctx.restore();
@@ -817,12 +817,12 @@ function drawAvatar(ctx, avatar, x, y, size, alpha, isLight = false) {
   ctx.closePath();
   ctx.fill();
 
-  ctx.shadowColor = isLight ? 'rgba(34,32,31,0.28)' : 'rgba(0,0,0,0.62)';
+  ctx.shadowColor = isLight ? 'rgba(32,41,49,0.28)' : 'rgba(0,0,0,0.62)';
   ctx.shadowBlur = 14;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.closePath();
-  ctx.fillStyle = isLight ? '#faf6ee' : '#151411';
+  ctx.fillStyle = isLight ? '#ffffff' : '#151411';
   ctx.fill();
   ctx.shadowBlur = 0;
   ctx.save();
@@ -945,10 +945,11 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
     footerText = 'ccesta.thechrisxc.com',
     openingPunchline = '',
     showSafeGuide = false,
-    debugOut = null
   } = opts;
 
   const isLight = theme === 'linen';
+  const natural = theme === 'natural';
+  const routeGold = '#E5BC60';
   const scale = canvas.width / LW;
   ctx.save();
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -956,9 +957,9 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
   // Background gradient
   const bg = ctx.createLinearGradient(0, 0, 0, LH);
   if (isLight) {
-    bg.addColorStop(0, '#faf6ee');
-    bg.addColorStop(0.5, '#f6f1e6');
-    bg.addColorStop(1, '#f1ebde');
+    bg.addColorStop(0, '#ffffff');
+    bg.addColorStop(0.5, '#f8faf9');
+    bg.addColorStop(1, '#f9f9f6');
   } else {
     bg.addColorStop(0, '#06070b');
     bg.addColorStop(0.5, '#090b11');
@@ -986,9 +987,9 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
   if (!fullScreen) {
     const atmo = ctx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.13);
     if (isLight) {
-      atmo.addColorStop(0, 'rgba(132,97,45,0.12)');
-      atmo.addColorStop(0.5, 'rgba(132,97,45,0.035)');
-      atmo.addColorStop(1, 'rgba(132,97,45,0)');
+      atmo.addColorStop(0, 'rgba(87,134,171,0.18)');
+      atmo.addColorStop(0.5, 'rgba(87,134,171,0.05)');
+      atmo.addColorStop(1, 'rgba(87,134,171,0)');
     } else {
       atmo.addColorStop(0, 'rgba(226,220,206,0.15)');
       atmo.addColorStop(0.45, 'rgba(210,218,236,0.045)');
@@ -1000,7 +1001,19 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
 
   // 1. Globe ocean + land polygons (clipped inside sphere disk)
   ctx.save();
-  const oceanColor = isLight ? '#efe8da' : '#0b0e15';
+  let oceanColor = isLight ? '#f8faf9' : '#0b0e15';
+  if (isLight) {
+    oceanColor = ctx.createRadialGradient(cx - .28 * R, cy - .34 * R, 0, cx, cy, R);
+    oceanColor.addColorStop(0, '#daeae9');
+    oceanColor.addColorStop(.69, '#c2dbdf');
+    oceanColor.addColorStop(1, '#abc6d2');
+  }
+  if (natural) {
+    oceanColor = ctx.createRadialGradient(cx - R * .32, cy - R * .4, 0, cx, cy, R);
+    oceanColor.addColorStop(0, '#128db2');
+    oceanColor.addColorStop(.64, '#094b83');
+    oceanColor.addColorStop(1, '#042452');
+  }
   if (!fullScreen) {
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
@@ -1012,6 +1025,14 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
     ctx.fillRect(0, 0, LW, LH);
   }
 
+  if (natural) {
+    const x=cx-R*.46,y=cy-R*.31;
+    const glint=ctx.createRadialGradient(x,y,0,x,y,R*.31);
+    glint.addColorStop(0,'rgba(234,253,255,.72)');
+    glint.addColorStop(.36,'rgba(159,239,255,.28)');
+    glint.addColorStop(1,'rgba(130,222,254,0)');
+    ctx.fillStyle=glint;ctx.fillRect(0,0,LW,LH);
+  }
   ctx.beginPath();
   for (const poly of world.all) {
     const v = ringVisible(poly.outer, c, e, n, R, cx, cy);
@@ -1020,19 +1041,55 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
       traceRingFill(ctx, r, c, e, n, R, cx, cy, r === poly.outer ? v : 1);
     }
   }
-  ctx.fillStyle = isLight ? '#e2d9c9' : '#252933';
+  if (isLight) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(35,83,100,.24)';
+    ctx.shadowOffsetY = scale * 3;
+    ctx.shadowBlur = scale * 8;
+  }
+  ctx.fillStyle = natural ? '#54875a' : isLight ? '#fffefb' : '#252933';
   ctx.fill('evenodd');
-  ctx.strokeStyle = isLight ? '#cbc0ae' : '#1a1d26';
+  if (isLight) ctx.restore();
+  if (natural) {
+    if (world.relief) {
+      ctx.save();
+      ctx.clip('evenodd');
+      reliefMap(ctx,world.relief,c,e,n,cx,cy,R);
+      ctx.restore();
+    } else {
+    // Illustrative washes anchored to the globe, not terrain data.
+    ctx.save();
+    ctx.clip('evenodd');
+    for (const [lon, lat, spread, rgb] of EARTH_WASHES) {
+      const [x, y, depth] = projectPt(lonLatToUnit(lon, lat), c, e, n, R, cx, cy);
+      if (depth <= 0) continue;
+      const r = R * spread;
+      if (x + r < 0 || x - r > LW || y + r < 0 || y - r > LH) continue;
+      const wash = ctx.createRadialGradient(x, y, 0, x, y, r);
+      wash.addColorStop(0, 'rgb(' + rgb + ')');
+      wash.addColorStop(1, 'rgba(' + rgb + ',0)');
+      ctx.globalAlpha = sm(depth / .45);
+      ctx.fillStyle = wash;
+      ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    ctx.globalAlpha = 1;
+    drawLandTint(ctx, c, e, n, cx, cy, R);
+    ctx.restore();
+    }
+  }
+  ctx.strokeStyle = natural ? 'rgba(230,244,222,.26)' : isLight ? '#b5c7c9' : '#1a1d26';
   ctx.lineWidth = R > 2500 ? 1.25 : 0.9;
   ctx.lineJoin = 'round';
   ctx.stroke();
 
-  if (!fullScreen) {
+  if (natural) {
+    drawSunlight(ctx, cx, cy, R);
+  } else if (!fullScreen) {
     const sh = ctx.createRadialGradient(cx + R * 0.16, cy - R * 0.18, R * 0.05, cx, cy, R);
     if (isLight) {
-      sh.addColorStop(0, 'rgba(255,253,248,0.22)');
-      sh.addColorStop(0.62, 'rgba(255,253,248,0)');
-      sh.addColorStop(1, 'rgba(110,92,66,0.16)');
+      sh.addColorStop(0, 'rgba(255,255,255,0.22)');
+      sh.addColorStop(0.62, 'rgba(255,255,255,0)');
+      sh.addColorStop(1, 'rgba(64,102,119,0.20)');
     } else {
       sh.addColorStop(0, 'rgba(255,250,240,0.045)');
       sh.addColorStop(0.56, 'rgba(0,0,0,0)');
@@ -1050,7 +1107,7 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
     for (let k = 0; k < N; k++) if (t < ts[k + 1]) { idx = k; break; }
   }
 
-  const rimStroke = isLight ? 'rgba(132,97,45,0.28)' : 'rgba(235,226,208,0.22)';
+  const rimStroke = natural ? 'rgba(169,224,255,.39)' : isLight ? 'rgba(71,111,145,0.36)' : 'rgba(235,226,208,0.22)';
 
   // 2. End card phase (100% inside IG Reels Golden Safe Zone y=180..1385!)
   if (idx >= N) {
@@ -1088,14 +1145,8 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
 
     // 3D arched golden ribbons over the full-Earth summary
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.strokeStyle = isLight ? 'rgba(132,97,45,0.18)' : 'rgba(239,213,160,0.18)';
-    ctx.lineWidth = 5.5;
-    ctx.beginPath();
-    for (let j = 0; j < N; j++) strokeRoute3D(ctx, routes[j], legs[j].mode, 1, c, e, n, R, cx, cy);
-    ctx.stroke();
-
-    ctx.strokeStyle = isLight ? 'rgba(132,97,45,0.88)' : 'rgba(239,213,160,0.86)';
-    ctx.lineWidth = 2.0;
+    ctx.strokeStyle = routeGold;
+    ctx.lineWidth = 4.8;
     ctx.beginPath();
     for (let j = 0; j < N; j++) strokeRoute3D(ctx, routes[j], legs[j].mode, 1, c, e, n, R, cx, cy);
     ctx.stroke();
@@ -1112,7 +1163,7 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
     if (q2 > 0.005) {
       ctx.save();
       ctx.globalAlpha = q2;
-      const baseRgb = isLight ? '248,244,235' : '8,10,15';
+      const baseRgb = natural ? '6,17,29' : isLight ? '253,253,250' : '8,10,15';
       const fade = ctx.createLinearGradient(0, 840, 0, 980);
       fade.addColorStop(0, `rgba(${baseRgb},0)`);
       fade.addColorStop(1, `rgba(${baseRgb},0.94)`);
@@ -1138,7 +1189,7 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
         while (chars.length > 4 && ctx.measureText(chars.join('') + '…').width > 880) chars.pop();
         dispHeading = chars.join('') + '…';
       }
-      ctx.fillStyle = isLight ? '#22201f' : '#fbf8ee';
+      ctx.fillStyle = isLight ? '#202931' : '#fbf8ee';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(dispHeading, LW / 2, 1014, 900);
 
@@ -1186,8 +1237,8 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
       const q3 = ease((v - 0.16) / 0.78);
       const cNum = Math.max(1, Math.round(ccs.length * Math.min(1, q3 * 1.15)));
       const accentCol = isLight ? '#84612d' : '#EFD5A0';
-      const inkCol = isLight ? '#22201f' : '#fbf8ee';
-      const mutedCol = isLight ? '#6d604e' : '#cfc3b0';
+      const inkCol = isLight ? '#202931' : '#fbf8ee';
+      const mutedCol = isLight ? '#415267' : '#cfc3b0';
 
       ctx.fillStyle = accentCol;
       ctx.font = `700 84px ${FONT_STACK}`;
@@ -1212,7 +1263,7 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
       ctx.fillText(distSub, 712, divY + 134);
 
       const summary = formatModeSummary(counts, vlang);
-      ctx.fillStyle = isLight ? '#574a38' : '#dfd0b4';
+      ctx.fillStyle = isLight ? '#33455a' : '#dfd0b4';
       ctx.font = `500 24px ${FONT_STACK}`;
       ctx.fillText(summary, LW / 2, divY + 206, 820);
 
@@ -1250,13 +1301,13 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
     drawArrivalPulse(ctx, x, y, cl(t / Math.max(0.22, ts[0])), isLight);
 
     const rName = regionName(first[3], vlang, world.names);
-    const titleCol = isLight ? `rgba(34,32,31,${q.toFixed(3)})` : `rgba(246,242,233,${q.toFixed(3)})`;
+    const titleCol = isLight ? `rgba(32,41,49,${q.toFixed(3)})` : `rgba(246,242,233,${q.toFixed(3)})`;
     if (openingPunchline) {
       ctx.save();
       ctx.font = `600 58px ${FONT_STACK}`;
-      ctx.fillStyle = isLight ? '#22201f' : '#fbf8ee';
+      ctx.fillStyle = isLight ? '#202931' : '#fbf8ee';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.shadowColor = isLight ? 'rgba(250,246,238,0.85)' : 'rgba(0,0,0,0.85)';
+      ctx.shadowColor = isLight ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)';
       ctx.shadowBlur = 18;
       ctx.fillText(openingPunchline, LW / 2, 336);
       ctx.restore();
@@ -1308,9 +1359,8 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (let j = 0; j < idx; j++) {
     if (legs[j].mode === 'flight') continue;
-    const a = j < idx - 1 ? 0.30 : 0.34 + 0.50 * (1 - sm(z / 0.36));
-    ctx.strokeStyle = isLight ? rgbMix([192, 178, 156], ANTIQUE_GOLD_RGB, a) : rgbMix([46, 45, 48], GOLD_RGB, a);
-    ctx.lineWidth = j < idx - 1 ? 1.6 : 2.5;
+    ctx.strokeStyle = routeGold;
+    ctx.lineWidth = 4.4;
     ctx.beginPath();
     strokePolyline(ctx, routes[j].xyz, routes[j].count, c, e, n, R, cx, cy, false);
     ctx.stroke();
@@ -1326,34 +1376,17 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (let j = 0; j < idx; j++) {
     if (legs[j].mode !== 'flight') continue;
-    const a = j < idx - 1 ? 0.28 : 0.34 + 0.48 * (1 - sm(z / 0.36));
-    ctx.strokeStyle = isLight ? `rgba(132,97,45,${(a * 0.22).toFixed(3)})` : `rgba(239,213,160,${(a * 0.26).toFixed(3)})`;
-    ctx.lineWidth = j < idx - 1 ? 4.2 : 6.8;
-    ctx.beginPath();
-    strokeRoute3D(ctx, routes[j], 'flight', 1, c, e, n, R, cx, cy);
-    ctx.stroke();
-
-    ctx.strokeStyle = isLight ? rgbMix([195, 180, 156], ANTIQUE_GOLD_RGB, a) : rgbMix([55, 52, 48], GOLD_RGB, a);
-    ctx.lineWidth = j < idx - 1 ? 1.4 : 2.3;
+    ctx.strokeStyle = routeGold;
+    ctx.lineWidth = 4.4;
     ctx.beginPath();
     strokeRoute3D(ctx, routes[j], 'flight', 1, c, e, n, R, cx, cy);
     ctx.stroke();
   }
 
-  // Active 3D route ribbon (outer warm glow + luminous core)
+  // Active route, single stroke
   if (p > 0.001) {
-    ctx.strokeStyle = isLight
-      ? (l.mode === 'flight' ? 'rgba(132,97,45,0.26)' : 'rgba(132,97,45,0.22)')
-      : (l.mode === 'flight' ? 'rgba(239,213,160,0.34)' : 'rgba(239,213,160,0.28)');
-    ctx.lineWidth = l.mode === 'flight' ? 11 : 8.5;
-    ctx.beginPath();
-    strokeRoute3D(ctx, routes[idx], l.mode, p, c, e, n, R, cx, cy);
-    ctx.stroke();
-
-    ctx.strokeStyle = isLight
-      ? (l.mode === 'flight' ? '#84612d' : '#9a7438')
-      : (l.mode === 'flight' ? '#fbf0d4' : '#EFD5A0');
-    ctx.lineWidth = l.mode === 'flight' ? 4.0 : 3.4;
+    ctx.strokeStyle = routeGold;
+    ctx.lineWidth = 5;
     ctx.beginPath();
     strokeRoute3D(ctx, routes[idx], l.mode, p, c, e, n, R, cx, cy);
     ctx.stroke();
@@ -1375,7 +1408,7 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
   const curPt = sampleRoute(routes[idx], p);
   const alt = flightAlt(p, routes[idx].arc, l.mode);
   const [gx, gy] = projectPt(curPt, c, e, n, R, cx, cy, 0);
-  const [vx, vy] = projectPt(curPt, c, e, n, R, cx, cy, alt);
+  let [vx, vy] = projectPt(curPt, c, e, n, R, cx, cy, alt);
   const span = l.mode === 'flight' ? 0.045 : 0.065;
   const pPrev = Math.max(0, p - span), pNext = Math.min(1, p + span);
   const t0 = projectPt(sampleRoute(routes[idx], pPrev), c, e, n, R, cx, cy, flightAlt(pPrev, routes[idx].arc, l.mode));
@@ -1414,6 +1447,10 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
     } else {
       const baseSz = l.mode === 'train' ? 190 : l.mode === 'flight' ? 172 : l.mode === 'car' ? 152 : 168;
       drawW = drawH = baseSz * liftPop;
+      if (l.mode === 'train') {
+        drawW = 392 * liftPop;
+        drawH = drawW * 112 / 432;
+      }
       vehW = drawW * 0.74;
       vehH = drawH * 0.58;
     }
@@ -1430,6 +1467,13 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
     const slope = Math.atan2(Math.sin(heading), Math.abs(cosH) + 1e-4);
     const pitch = Math.max(-maxPitch, Math.min(maxPitch, (goingLeft ? -slope : slope) * 0.70));
     groundRot = goingLeft ? (pitch + isoAlpha) : (pitch - isoAlpha);
+  }
+
+  // Rest the express wheels just above the route, preserving its screen-space anchor.
+  if (l.mode === 'train' && sprite) {
+    groundRot = Math.max(-.85, Math.min(.85, Math.atan2((goingLeft ? -1 : 1)*Math.sin(heading),Math.abs(cosH))));
+    vx += Math.sin(groundRot)*drawH*.36;
+    vy -= Math.cos(groundRot)*drawH*.36;
   }
 
   // Moving avatar rides smoothly above the vehicle with rotation-aware clearance (never hits top title!)
@@ -1509,21 +1553,27 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
       ctx.filter = 'saturate(0.84) contrast(1.03)';
     }
     ctx.translate(vx, vy);
+    if (l.mode==='train') drawH=drawW*.4;
     if (l.mode === 'flight') {
-      const noseOffset = spriteStyle === 'branded' ? 34 * DEG : 0;
+      if (isLight) {
+        ctx.shadowColor = 'rgba(24,58,79,.58)';
+        ctx.shadowBlur = 7 * scale;
+        ctx.shadowOffsetY = 2 * scale;
+      }
+      const noseOffset = Math.atan(.5*8/Math.sqrt(244));
       ctx.rotate(heading - noseOffset);
       ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
     } else if (usePrebuiltLeft) {
       // Dedicated left-facing branded sprite (front windshield leads left + logos read left-to-right!)
-      ctx.rotate(groundRot);
+      ctx.rotate(groundRot - (goingLeft ? -1 : 1)*Math.atan(.5*8/Math.sqrt(244)));
       ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
     } else if (goingLeft) {
       // Mirror right-facing sprite horizontally so windshield/nose leads left, then steer cleanly
-      ctx.rotate(groundRot);
+      ctx.rotate(groundRot - (goingLeft ? -1 : 1)*Math.atan(.5*8/Math.sqrt(244)));
       ctx.scale(-1, 1);
       ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
     } else {
-      ctx.rotate(groundRot);
+      ctx.rotate(groundRot - (goingLeft ? -1 : 1)*Math.atan(.5*8/Math.sqrt(244)));
       ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
     }
     ctx.restore();
@@ -1534,22 +1584,12 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
     drawAvatar(ctx, avatar, avaX, avaY, avaSize, avaAlpha, isLight);
   }
 
-  // Automated 0-overlap QA telemetry
-  if (debugOut) {
-    const avaB = avaAlpha > 0.04 ? [avaX - avaHalf, avaY - avaHalf, avaX + avaHalf, avaY + avaHalf + 10] : null;
-    const vehB = vehAlpha > 0.04 ? [vx - rotHalfW, vy - rotHalfH, vx + rotHalfW, vy + rotHalfH] : null;
-    debugOut.avaOverlapA = Boolean(avaB && boxA && boxesOverlap(avaB, boxA));
-    debugOut.avaOverlapB = Boolean(avaB && boxB && boxesOverlap(avaB, boxB));
-    debugOut.vehOverlapA = Boolean(vehB && boxA && boxesOverlap(vehB, boxA));
-    debugOut.vehOverlapB = Boolean(vehB && boxB && boxesOverlap(vehB, boxB));
-    debugOut.tagOverlap = Boolean(boxA && boxB && boxesOverlap(boxA, boxB));
-  }
 
   // Top country / region header (or seamless opening punchline handoff on Leg 0!)
   const trk = vlang === 'zh-Hant' ? 12 : 9;
   const rnA = regionName(ac, vlang, world.names);
   const rnB = regionName(bc, vlang, world.names);
-  const headRgb = isLight ? '34,32,31' : '246,242,233';
+  const headRgb = isLight ? '32,41,49' : '246,242,233';
   if (openingPunchline && idx === 0 && z < 0.72) {
     const pOut = 1 - sm((z - 0.36) / 0.28);
     const destIn = sm((z - 0.50) / 0.22);
@@ -1557,9 +1597,9 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
       ctx.save();
       ctx.globalAlpha = pOut;
       ctx.font = `600 58px ${FONT_STACK}`;
-      ctx.fillStyle = isLight ? '#22201f' : '#fbf8ee';
+      ctx.fillStyle = isLight ? '#202931' : '#fbf8ee';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.shadowColor = isLight ? 'rgba(250,246,238,0.85)' : 'rgba(0,0,0,0.85)';
+      ctx.shadowColor = isLight ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)';
       ctx.shadowBlur = 18;
       ctx.fillText(openingPunchline, LW / 2, 336);
       ctx.restore();
@@ -1584,7 +1624,7 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
 
   // Soft seamless elliptical halo behind HUD
   ctx.save();
-  const hRgb = isLight ? '248,244,235' : '8,10,15';
+  const hRgb = isLight ? '253,253,250' : '8,10,15';
   ctx.translate(LW / 2, 1372);
   ctx.scale(1.65, 0.78);
   const hudBg = ctx.createRadialGradient(0, 0, 24, 0, 0, 225);
@@ -1598,7 +1638,7 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
   if (dispOp) {
     ctx.font = `500 28px ${FONT_STACK}`;
     ctx.fillStyle = isLight
-      ? `rgba(74,62,48,${hudAlpha.toFixed(3)})`
+      ? `rgba(32,47,63,${hudAlpha.toFixed(3)})`
       : `rgba(226,214,192,${hudAlpha.toFixed(3)})`;
     ctx.fillText(dispOp, LW / 2, 1306, 760);
   }
@@ -1606,7 +1646,7 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
   const numStr = fmtLegDist(dispKm, unit);
   drawDistWithUnit(
     ctx, LW / 2, 1374, numStr, unit, 84, 34,
-    isLight ? '#22201f' : '#faf8f1',
+    isLight ? '#202931' : '#faf8f1',
     isLight ? '#84612d' : '#EFD5A0',
     hudAlpha
   );
@@ -1624,4 +1664,135 @@ export function renderGlobeFrame(canvas, ctx, tl, t, opts) {
   if (showSafeGuide) drawSafeZoneOverlay(ctx, isLight, uiLang);
 
   ctx.restore();
+}
+
+
+// Longitude, latitude, radius as fraction of globe, RGB.
+const EARTH_WASHES = [
+  [114, 31, .23, '65,131,72'], [86, 30, .23, '175,145,106'],
+  [15, 49, .27, '88,143,78'], [47, 52, .23, '126,150,81'],
+  [10, 8, .29, '133,152,76'], [143, -6, .27, '42,114,64'],
+  [-42, 75, .32, '213,225,225'], [0, -90, .44, '224,235,238'],
+  [10, 23, .47, '216,179,117'], [42, 23, .39, '194,158,106'],
+  [73, 39, .47, '193,157,105'], [101, 42, .33, '194,165,112'],
+  [135, -25, .38, '189,139,91'], [20, -23, .3, '174,143,95'],
+  [-110, 33, .34, '173,145,100'], [-61, -6, .49, '27,104,68'],
+  [22, 0, .33, '40,100,68'], [109, 7, .44, '36,117,66'],
+  [90, 65, .57, '80,125,87'], [-105, 60, .48, '88,121,103']
+];
+
+// A deterministic, globe-locked illustration, not satellite or elevation data.
+// Sample a periodic 3-D field on the sphere, so coastlines and tint turn together.
+let tintSurface, tintPixels, tintContext, tintField;
+function drawLandTint(ctx, c, e, n, cx, cy, radius) {
+  const w = 360, h = 640;
+  if (!tintSurface) {
+    tintSurface = document.createElement('canvas');
+    tintSurface.width = w; tintSurface.height = h;
+    tintContext = tintSurface.getContext('2d');
+    tintPixels = tintContext.createImageData(w, h);
+    tintField = new Float32Array(64 ** 3);
+    let seed = 821;
+    for (let i = 0; i < tintField.length; i++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      tintField[i] = seed / 2147483648 - 1;
+    }
+  }
+  const pixels = tintPixels.data, step = LW / w, inv = 1 / radius;
+  for (let j = 0; j < h; j++) {
+    const y = (cy - (j + .5) * step) * inv;
+    for (let i = 0; i < w; i++) {
+      const x = ((i + .5) * step - cx) * inv, d = 1 - x*x - y*y;
+      const k = (j*w+i)*4;
+      if (d <= 0) { pixels[k+3] = 0; continue; }
+      const z = Math.sqrt(d);
+      const u = c[0]*z + e[0]*x + n[0]*y;
+      const v = c[1]*z + e[1]*x + n[1]*y;
+      const t = c[2]*z + n[2]*y;
+      const f = noise3(u*24,v*24,t*24) + .62*noise3(u*73,v*73,t*73)
+        + .40*noise3(u*175,v*175,t*175) + .23*noise3(u*349,v*349,t*349);
+      pixels[k] = f > 0 ? 247 : 9;
+      pixels[k+1] = f > 0 ? 224 : 54;
+      pixels[k+2] = f > 0 ? 161 : 40;
+      pixels[k+3] = Math.abs(f) * 49;
+    }
+  }
+  tintContext.putImageData(tintPixels, 0, 0);
+  ctx.drawImage(tintSurface, 0, 0, LW, LH);
+}
+function noise3(x,y,z) {
+  const a = Math.floor(x), b = Math.floor(y), c = Math.floor(z);
+  x -= a; y -= b; z -= c;
+  const l = a & 63, r = (a+1) & 63, u = (b&63)<<6, v = ((b+1)&63)<<6;
+  const i = (c&63)<<12, j = ((c+1)&63)<<12, p = tintField;
+  return (1-z)*((1-y)*((1-x)*p[i+u+l]+x*p[i+u+r])+y*((1-x)*p[i+v+l]+x*p[i+v+r]))
+       + z*((1-y)*((1-x)*p[j+u+l]+x*p[j+u+r])+y*((1-x)*p[j+v+l]+x*p[j+v+r]));
+}
+
+// Camera-space sun from upper left. Bake the diffuse light, soft terminator
+// and thin atmosphere once. The same normal field applies at every zoom.
+let solarDisk;
+function drawSunlight(ctx, cx, cy, R) {
+  if (!solarDisk) {
+    const size = 1024;
+    solarDisk = document.createElement('canvas');
+    solarDisk.width = solarDisk.height = size;
+    const g = solarDisk.getContext('2d');
+    const layer = g.createImageData(size, size), p = layer.data;
+    for (let j = 0; j < size; j++) {
+      const y = 1 - (2*j+1)/size;
+      for (let i = 0; i < size; i++) {
+        const x = (2*i+1)/size - 1;
+        const z = Math.sqrt(Math.max(0, 1-x*x-y*y));
+        const sun = -.778*x + .514*y + .36*z;
+        const day = sm((sun+.18)/.48);
+        const shade = .055 + .49*(1-day) + .18*(1-z) + .13*(1-sun)*day;
+        const air = Math.pow(1-z, 6) * (.45 + .54*day);
+        const glow = .095 * Math.max(0,sun)**6;
+        const a = shade*(1-air-glow) + air + glow;
+        const k = (j*size+i)*4;
+        p[k]   = ( 3*shade*(1-air-glow) + 121*air + 255*glow)/a;
+        p[k+1] = (28*shade*(1-air-glow) + 207*air + 249*glow)/a;
+        p[k+2] = (65*shade*(1-air-glow) + 255*air + 224*glow)/a;
+        p[k+3] = 255*a;
+      }
+    }
+    g.putImageData(layer,0,0);
+  }
+  ctx.drawImage(solarDisk,cx-R,cy-R,2*R,2*R);
+}
+
+// Natural Earth HYP_50M_SR_W public-domain shaded relief, inverse orthographic projection.
+let terrain, tile;
+function reliefMap(ctx,img,c,e,n,cx,cy,R) {
+  const W=img.naturalWidth,H=img.naturalHeight;
+  if (!terrain) {
+    const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;
+    const g=tmp.getContext('2d');g.drawImage(img,0,0);
+    terrain=g.getImageData(0,0,W,H).data;
+    tile=document.createElement('canvas');
+  }
+  const scale=Math.min(1,ctx.canvas.width/LW);
+  const w=Math.round(LW*scale),h=Math.round(LH*scale);
+  if(tile.width!==w){tile.width=w;tile.height=h}
+  const g=tile.getContext('2d'),frame=g.createImageData(w,h),p=frame.data;
+  for(let j=Math.max(0,Math.floor((cy-R)*scale));j<Math.min(h,(cy+R)*scale);j++){
+    const y=(cy-(j+.5)/scale)/R;
+    for(let i=0;i<w;i++){
+      const x=((i+.5)/scale-cx)/R,z2=1-x*x-y*y;
+      if(z2<0)continue;
+      const z=Math.sqrt(z2);
+      const u=(.5+Math.atan2(x*e[1]+y*n[1]+z*c[1],x*e[0]+y*n[0]+z*c[0])/(2*Math.PI))*(W-1);
+      const v=(.5-Math.asin(Math.min(1,Math.max(-1,x*e[2]+y*n[2]+z*c[2])))/Math.PI)*(H-1);
+      const a=Math.min(W-2,u|0),b=Math.min(H-2,v|0),f=u-a,t=v-b;
+      const k=4*(j*w+i),l=4*(b*W+a);
+      for(let q=0;q<3;q++){
+        const m=l+q,r=m+4*W;
+        const val=(terrain[m]*(1-f)+terrain[m+4]*f)*(1-t)+(terrain[r]*(1-f)+terrain[r+4]*f)*t;
+        p[k+q]=(val*1.39-(q===0?97:q===1?88:103))*(.74+.26*Math.max(0,-.778*x+.514*y+.36*z)**3);
+      }
+      p[k+3]=255;
+    }
+  }
+  g.putImageData(frame,0,0);ctx.drawImage(tile,0,0,LW,LH);
 }

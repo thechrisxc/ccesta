@@ -1,0 +1,5 @@
+Made with Natural Earth. Free vector and raster map data at naturalearthdata.com.
+Source: Natural Earth 1:50m, Hypsometric Tints with Shaded Relief and Water (HYP_50M_SR_W).
+https://naturalearth.s3.amazonaws.com/50m_raster/HYP_50M_SR_W.zip
+Public domain. https://www.naturalearthdata.com/about/terms-of-use/
+Adaptation: resized to 5400 x 2700 and encoded as WebP. Reprojected and tinted in the globe renderer.

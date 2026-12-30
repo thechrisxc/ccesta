@@ -1,7 +1,7 @@
 import { detectLocale, saveLocale, readSavedLocale, initTheme, getActiveTheme, searchAirports, initIabBanner, clearI18nPending, syncUrlLang, watchLocaleSync, isDlgOpen, openDlg, closeDlg, wireDialogs, STORAGE_OK, isBackForwardNav, syncCanonical } from './locale.mjs?v=18';
 import { readTrack, distance } from './track.mjs?v=6';
-import { EXTRA_CITIES, shortCity, placeDisplayCode, loadTransportSprites } from './globe-data.mjs?v=12';
-import { LW, LH, decodeWorld, greatCircleKm, buildTimeline, renderGlobeFrame } from './globe-renderer.mjs?v=15';
+import { EXTRA_CITIES, shortCity, placeDisplayCode, loadTransportSprites } from './globe-data.mjs?v=13';
+import { LW, LH, decodeWorld, greatCircleKm, buildTimeline, renderGlobeFrame } from './globe-renderer.mjs?v=19';
 
 const en = {
   pageTitle: 'CCESTA · Globe Travel Video',
@@ -12,7 +12,7 @@ const en = {
   pace: 'Pace', paceFast: 'Fast', paceReg: 'Regular', paceSlow: 'Relaxed',
   quality: 'Quality', q720: '720p · Faster',
   vlang: 'Video text', vlangAuto: 'Follow page',
-  theme: 'Style', themeDark: 'Obsidian Gold', themeLinen: 'Editorial Linen',
+  theme: 'Style', themeDark: 'Obsidian Gold', themeLinen: 'Pearl Coast', themeNatural: 'Natural Earth',
   unit: 'Distance unit', unitKm: 'Kilometres (km)', unitMi: 'Miles (mi)',
   safeGuide: 'Show IG Reels safe-zone guide (preview only)',
   avatarTitle: 'Route avatar (optional)',
@@ -80,12 +80,12 @@ const zh = {
   pageTitle: 'CCESTA · 地球旅行影片',
   single: '單段航班', recap: '航班回顧', globe: '地球影片', group: '旅行工具',
   eyebrow: '動態旅行回顧', heading: '地球旅行影片',
-  intro: '把飛機、巴士、火車與自駕行程，做成 9:16 地球運鏡影片與年度回顧卡（支援曜石黑金與暖亞麻白）。',
+  intro: '把飛機、巴士、火車與自駕行程，做成 9:16 地球運鏡影片與年度回顧卡（支援曜石黑金、珍珠海岸與自然地球）。',
   title: '片尾標題', titleDefault: '2026 旅行回顧',
   pace: '播放速度', paceFast: '快', paceReg: '標準', paceSlow: '慢',
   quality: '畫質', q720: '720p · 較快',
   vlang: '影片文字', vlangAuto: '跟隨頁面',
-  theme: '地圖風格', themeDark: '曜石黑金', themeLinen: '暖亞麻白',
+  theme: '地圖風格', themeDark: '曜石黑金', themeLinen: '珍珠海岸', themeNatural: '自然地球',
   unit: '距離單位', unitKm: '公里 (km)', unitMi: '英里 (mi)',
   safeGuide: '顯示 IG Reels 安全區參考線（僅預覽）',
   avatarTitle: '移動頭像（選填）',
@@ -323,7 +323,7 @@ function tryRestoreDraft() {
     if (['fast', 'regular', 'slow'].includes(d.pace)) $('pace').value = d.pace;
     if (['720', '1080'].includes(String(d.quality))) $('quality').value = String(d.quality);
     if (['auto', 'en', 'zh-Hant'].includes(d.vlang)) $('vlang').value = d.vlang;
-    if (['obsidian', 'linen'].includes(d.theme) && $('theme')) $('theme').value = d.theme;
+    if (['obsidian', 'linen', 'natural'].includes(d.theme) && $('theme')) $('theme').value = d.theme;
     if (['km', 'mi'].includes(d.unit) && $('unit')) $('unit').value = d.unit;
     const vl = videoLang();
     if (typeof d.title === 'string') {
@@ -1324,20 +1324,21 @@ applyLocale();
 initIabBanner();
 (async () => {
   try {
-    const [airData, worldRaw, flagMeta, flagImg, sp, av] = await Promise.all([
+    const [airData, worldRaw, flagMeta, flagImg, sp, av, relief] = await Promise.all([
       fetch('airports.json').then(r => { if (!r.ok) throw Error(); return r.json(); }),
       fetch('world.json').then(r => { if (!r.ok) throw Error(); return r.json(); }),
       fetch('flags.json').then(r => { if (!r.ok) throw Error(); return r.json(); }),
       loadImg('flags.webp'),
       loadTransportSprites(),
       loadImg('sample-avatar.webp').catch(() => null),
+      loadImg('relief.webp').catch(()=>null),
       new Promise((ok, no) => { logo.onload = ok; logo.onerror = no; logo.src = 'ccesta.png?v=2'; }),
       document.fonts?.load('400 30px Inter').catch(() => {}),
       document.fonts?.load('700 80px Inter').catch(() => {})
     ]);
     places = [...EXTRA_CITIES, ...airData];
     byCode = new Map(places.map(p => [p[0], p]));
-    world = decodeWorld(worldRaw);
+    world = decodeWorld(worldRaw); world.relief = relief;
     flags = { img: flagImg, w: flagMeta.w, h: flagMeta.h, cols: flagMeta.cols, index: new Map(flagMeta.codes.map((c, i) => [c, i])) };
     sprites = sp;
     sampleAvatarImg = av;
